@@ -60,6 +60,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .hd .h{flex:none;display:flex;align-items:center;padding:0 7px;font-weight:700;border-right:1px solid var(--line);white-space:nowrap}
 .h.sortable{cursor:pointer;user-select:none}
 .h.sortable:hover{background:#dbe6f0}
+.h.sortable .sa{font-size:10px;margin-left:4px;color:#8a97a6}   /* 날짜 머리글 정렬 화살표 */
+.h.sortable .sa.on{color:var(--accent,#1c5b88)}
 .hd .h.rn,.r .rn{position:sticky;left:0;z-index:4}
 .layer{position:relative}
 .r{position:absolute;left:0;height:var(--rowh);display:flex;border-bottom:1px solid #c5ccd6;background:#fff}
@@ -876,6 +878,9 @@ const data={gicho:[],pension:[],juga:[],jogun:[],change:[]};
 const view={gicho:[],pension:[],juga:[],jogun:[],change:[]};
 const filt={gicho:{q:'',dong:'',st:'',ben:''},pension:{q:'',dong:'',st:'',ben:''},juga:{q:'',dong:'',st:'',ben:''},jogun:{q:'',dong:'',st:'',ben:''},change:{q:'',dong:'',st:'',ben:''}};
 let jogunSort='';   // 조건부수급자 유효일자 정렬: '' 입력 순서, 'valid-asc' 오름차순, 'valid-desc' 내림차순
+/* 기초수급·기초연금·주거복지 날짜 머리글(신청일·접수일·처리날짜) 클릭 정렬. 시트별 {k:열키, dir:1(오름)|-1(내림)}, null = 입력 순서 */
+const DATE_SORT_SH=['gicho','pension','juga'], DATE_SORT_COLS=['apply','recv','done'];
+const dateSort={gicho:null,pension:null,juga:null};
 const scrollPos={gicho:null,pension:null,juga:null,jogun:null,change:null};   // null = 아직 열어 본 적 없는 시트 → 처음 열 때 마지막 레코드로 이동
 const dupMap={gicho:new Map(),pension:new Map(),juga:new Map(),jogun:new Map(),change:new Map()};
 let extras=[];          // 불러온 파일에 있던 다른 시트(보존용)
@@ -1072,6 +1077,20 @@ function buildView(sh){
     view[sh]=[...body,last];
     return;
   }
+  const ds=dateSort[sh];
+  if(ds&&v.length>1){   // 날짜 머리글 정렬. 날짜가 없거나 잘못된 행은 항상 아래, 같은 날짜는 입력 순서 유지, 빈 입력 행은 맨 아래에 둔다
+    const last=v[v.length-1], rows=v.slice(0,-1), k=ds.k, dir=ds.dir;
+    rows.sort((x,y)=>{
+      const ax=isDate(a[x][k])?a[x][k]:'', ay=isDate(a[y][k])?a[y][k]:'';
+      if(!ax&&!ay) return x-y;
+      if(!ax) return 1;
+      if(!ay) return -1;
+      if(ax===ay) return x-y;
+      return (ax<ay?-1:1)*dir;
+    });
+    view[sh]=[...rows,last];
+    return;
+  }
   view[sh]=v;
 }
 function buildDup(sh){
@@ -1094,6 +1113,10 @@ function buildHeader(){
     if(sh==='jogun'&&c.k==='valid'){
       const arrow=jogunSort==='valid-asc'?' ▲':jogunSort==='valid-desc'?' ▼':' ↕';
       return `<div class="h sortable" style="width:${c.w}px" data-sort="valid" title="클릭하면 유효일자 순으로 정렬됩니다">${esc(c.l)}${arrow}</div>`;
+    }
+    if(DATE_SORT_SH.includes(sh)&&DATE_SORT_COLS.includes(c.k)){   // 신청일·접수일·처리날짜: 클릭하면 오름차순 → 내림차순 → 입력 순서
+      const ds=dateSort[sh], on=!!(ds&&ds.k===c.k), arrow=on?(ds.dir===1?'▲':'▼'):'↕';
+      return `<div class="h sortable" style="width:${c.w}px" data-sort="${c.k}" title="클릭: 오름차순 → 내림차순 → 입력 순서">${esc(c.l)}<span class="sa${on?' on':''}">${arrow}</span></div>`;
     }
     return `<div class="h" style="width:${c.w}px">${esc(c.l)}</div>`;
   }).join('');
@@ -1525,7 +1548,7 @@ layer.addEventListener('click',e=>{
 body.addEventListener('scroll',()=>{ renderWindow(); scrollPos[curSheet]=body.scrollTop; },{passive:true});
 function gotoNew(){
   const sh=curSheet;
-  if(filt[sh].q||filt[sh].dong||filt[sh].st||filt[sh].ben||(sh==='jogun'&&jogunSort)){ filt[sh]={q:'',dong:'',st:'',ben:''}; if(sh==='jogun') jogunSort=''; syncFilterUi(); rebuildAll(true); }
+  if(filt[sh].q||filt[sh].dong||filt[sh].st||filt[sh].ben||(sh==='jogun'&&jogunSort)||dateSort[sh]){ filt[sh]={q:'',dong:'',st:'',ben:''}; if(sh==='jogun') jogunSort=''; if(dateSort[sh]) dateSort[sh]=null; syncFilterUi(); rebuildAll(true); }
   appendedTrailing();
   focusCell(view[sh].length-1,0);
 }
@@ -1598,11 +1621,19 @@ $('fdong').addEventListener('change',e=>{ filt[curSheet].dong=e.target.value; re
 $('fben').addEventListener('change',e=>{ filt[curSheet].ben=e.target.value; rebuildAll(false); });
 $('fst').addEventListener('change',e=>{ filt[curSheet].st=e.target.value; rebuildAll(false); });
 $('fsort').addEventListener('change',e=>{ if(curSheet==='jogun'){ jogunSort=e.target.value; rebuildAll(false); } });
-hd.addEventListener('click',e=>{   // 조건부수급 유효일자 머리글 클릭: 입력 순서 → 오름차순 → 내림차순 → 입력 순서
-  if(curSheet!=='jogun') return;
-  const h=e.target.closest('[data-sort="valid"]'); if(!h) return;
-  jogunSort=jogunSort===''?'valid-asc':jogunSort==='valid-asc'?'valid-desc':'';
-  syncFilterUi(); rebuildAll(false);
+hd.addEventListener('click',e=>{   // 머리글 클릭 정렬: 입력 순서 → 오름차순 → 내림차순 → 입력 순서
+  const h=e.target.closest('[data-sort]'); if(!h) return;
+  if(curSheet==='jogun'){   // 조건부수급 유효일자
+    if(h.dataset.sort!=='valid') return;
+    jogunSort=jogunSort===''?'valid-asc':jogunSort==='valid-asc'?'valid-desc':'';
+    syncFilterUi(); rebuildAll(false);
+    return;
+  }
+  if(!DATE_SORT_SH.includes(curSheet)) return;   // 기초수급·기초연금·주거복지 신청일·접수일·처리날짜
+  const k=h.dataset.sort; if(!DATE_SORT_COLS.includes(k)) return;
+  const ds=dateSort[curSheet];
+  dateSort[curSheet]=(!ds||ds.k!==k)?{k,dir:1}:ds.dir===1?{k,dir:-1}:null;
+  rebuildAll(false);
 });
 function updateStats(){
   const sh=curSheet; let o=0,r=0,g=0,done=0,incomplete=0,total=0;
