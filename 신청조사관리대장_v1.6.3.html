@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- APP_VERSION: v1.6.4 | 2026-12-05 | 정렬 순서 저장 반영 -->
+<!-- HISTORY: v1.6.3 | 2026-12-03 | 날짜순 정렬 순서 저장 반영 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -364,8 +366,6 @@ h2:first-child{margin-top:0}
    기한 임박 행 색·체크 선택색보다 우선합니다. 처리기한 칸(.c.due)·경고(.warn, .bad) 칸은 자기 색을 유지합니다. */
 .r.has-rc,.r.has-rc.odd,.r.has-rc.chk-on{ background:var(--rc); }
 .r.has-rc .c.calc{ background:transparent; }   /* 총지급액 칸도 행 색을 따라감 */
-.r.has-rc.st-done,.r.has-rc.st-done.odd{ background:#e1e1e1ff; }   /* 처리날짜 입력 시 확인사항 색보다 회색 우선 */
-.r.has-rc.st-done.jogun-done{ background:#E3E1E0FF; }
 </style>
 </head>
 <body>
@@ -1205,10 +1205,9 @@ if(vp>0 && sh!=='jogun'){
   const nt=el.querySelector('[data-c="note"]');
   if(nt){
     const nc=noteColor(row.noteColor), cell=nt.parentNode, dot=cell.querySelector('.nc-dot');
-    const isDone=st.s==='done';   /* 처리날짜 입력 시 회색 우선. noteColor 값은 지우지 않아 처리날짜 지우면 색 복귀 */
-    cell.style.background=(nc&&!isDone)?nc.bg:'';
+    cell.style.background=nc?nc.bg:'';
     // 행 전체 색: className 은 위에서 매번 새로 만들어지므로, 색을 없애면 has-rc 도 자동으로 사라집니다
-    if(nc&&!isDone){ el.classList.add('has-rc'); el.style.setProperty('--rc',nc.bg); }
+    if(nc){ el.classList.add('has-rc'); el.style.setProperty('--rc',nc.bg); }
     else el.style.removeProperty('--rc');
     cell.classList.toggle('has-nc',!!nc);
     if(dot){ dot.style.background=nc?nc.bg:'#fff'; dot.title=nc?`행 배경색: ${nc.l}`:'행 배경색 선택'; }
@@ -2009,8 +2008,32 @@ function getAoas(){
   for(const sh of GRIDS){
     const cols=COLS[sh], nc=!NOCOLOR.includes(sh), aoa=[[...cols.map(xl),...(nc?[NOTE_COLOR_HEAD]:[])]];
     let sn=0;
-    for(const r of data[sh]){
-      if(isBlank(sh,r)) continue;
+    // 정렬은 화면(view)만 바꾸고 data 순서는 그대로라서, 저장도 화면과 같은 순서로 쓰도록 여기서 같은 기준으로 정렬한다. 필터는 저장에 반영하지 않는다(필터로 가려진 행도 모두 저장).
+    let rows=data[sh].map((r,i)=>({r,i})).filter(({r})=>!isBlank(sh,r));
+    if(sh==='jogun'&&jogunSort){
+      const dir=jogunSort==='valid-asc'?1:-1;
+      rows.sort((a,b)=>{
+        const ax=(a.r.valid&&isDate(a.r.valid))?a.r.valid:'', ay=(b.r.valid&&isDate(b.r.valid))?b.r.valid:'';
+        if(!ax&&!ay) return a.i-b.i;
+        if(!ax) return 1;
+        if(!ay) return -1;
+        return (ax<ay?-1:ax>ay?1:a.i-b.i)*dir;
+      });
+    }else{
+      const ds=dateSort[sh];
+      if(ds){
+        const k=ds.k, dir=ds.dir;
+        rows.sort((a,b)=>{
+          const ax=isDate(a.r[k])?a.r[k]:'', ay=isDate(b.r[k])?b.r[k]:'';
+          if(!ax&&!ay) return a.i-b.i;
+          if(!ax) return 1;
+          if(!ay) return -1;
+          if(ax===ay) return a.i-b.i;
+          return (ax<ay?-1:1)*dir;
+        });
+      }
+    }
+    for(const {r} of rows){
       sn++;
       aoa.push([
         ...cols.map(c=>{
