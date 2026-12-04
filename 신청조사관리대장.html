@@ -712,7 +712,7 @@ const RESULTS=['책정','제외','중지','변경'];
 const RESULTS_J=['책정','제외','중지','변경'];          // 주거복지 처리구분
 const GRIDS=['gicho','pension','juga','jogun','change'];   // 표(그리드) 시트 (탭 순서)
 const BENSH=['gicho','juga'];             // 보장명을 여러 개 고르는 시트
-const HOUSES=['자가','전세','월세','사용대차','공공임대'];
+const HOUSES=['자가','전세','월세','사용대차(미지급)','사용대차(별도가구)','공공임대(전세)','공공임대(매입)'];
 const HOUSE_ST=['완료','불가'];           // 주거형태별 확인 상태
 const COND_GUBUN=['조건제시유예','조건부과유예'];   // 조건부수급 구분
 const COND_REASONS={
@@ -813,7 +813,7 @@ const COLS={
     {k:'ben',l:'보장명',w:150,t:'multi',o:()=>settings.benefits},
     {k:'hh',l:'가구원수',w:76,t:'int'},
     {k:'inc',l:'소득인정액',w:118,t:'money'},
-    {k:'house',l:'주거형태',w:124,t:'house',o:()=>HOUSES},
+    {k:'house',l:'주거형태',w:130,t:'house',o:()=>HOUSES},
     {k:'work',l:'근로능력',w:84,t:'sel',o:()=>WORKS},
     {k:'note',l:'확인사항',w:500,t:'text'}
   ],
