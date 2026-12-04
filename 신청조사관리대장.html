@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.6.4 | 2026-12-05 | 정렬 순서 저장 반영 -->
+<!-- APP_VERSION: v1.6.5 | 2026-12-04 | 처리날짜 입력 시 무조건 회색 -->
+<!-- HISTORY: v1.6.4 | 2026-12-05 | 정렬 순서 저장 반영 -->
 <!-- HISTORY: v1.6.3 | 2026-12-03 | 날짜순 정렬 순서 저장 반영 -->
 <html lang="ko">
 <head>
@@ -363,9 +364,12 @@ h2:first-child{margin-top:0}
 .r.st-done .c.calc{ background:transparent; }   /* 처리날짜 입력 행에서는 행 색을 따라감 */
 
 /* ===== 확인사항 색을 고르면 그 행 전체에 같은 색 적용 (--rc 는 decorate()가 지정) =====
-   기한 임박 행 색·체크 선택색보다 우선합니다. 처리기한 칸(.c.due)·경고(.warn, .bad) 칸은 자기 색을 유지합니다. */
+   기한 임박 행 색·체크 선택색보다 우선합니다. 단, 처리날짜 입력 행(st-done)은 무조건 회색이 우선합니다. 처리기한 칸(.c.due)·경고(.warn, .bad) 칸은 자기 색을 유지합니다. */
 .r.has-rc,.r.has-rc.odd,.r.has-rc.chk-on{ background:var(--rc); }
 .r.has-rc .c.calc{ background:transparent; }   /* 총지급액 칸도 행 색을 따라감 */
+/* 안전장치: decorate()에서 done 행에는 has-rc를 붙이지 않지만, 혹시 붙어 있어도 회색이 이긴다 */
+.r.st-done.has-rc,.r.st-done.has-rc.odd,.r.st-done.has-rc.chk-on{ background:#e1e1e1ff; }
+.r.st-done.jogun-done.has-rc,.r.st-done.jogun-done.has-rc.odd,.r.st-done.jogun-done.has-rc.chk-on{ background:#E3E1E0FF; }
 </style>
 </head>
 <body>
@@ -1204,13 +1208,14 @@ if(vp>0 && sh!=='jogun'){
 // 확인사항 배경색: 인라인 style이라서 편집 중(106행 :focus-within 흰 배경)에도 유지됩니다
   const nt=el.querySelector('[data-c="note"]');
   if(nt){
-    const nc=noteColor(row.noteColor), cell=nt.parentNode, dot=cell.querySelector('.nc-dot');
+    const stored=noteColor(row.noteColor), cell=nt.parentNode, dot=cell.querySelector('.nc-dot');
+    const nc=st.s==='done'?null:stored;   // 처리날짜 입력 시 확인사항 색을 행에 적용하지 않음. 값(row.noteColor)은 지우지 않아 처리날짜를 지우면 색이 돌아온다
     cell.style.background=nc?nc.bg:'';
     // 행 전체 색: className 은 위에서 매번 새로 만들어지므로, 색을 없애면 has-rc 도 자동으로 사라집니다
     if(nc){ el.classList.add('has-rc'); el.style.setProperty('--rc',nc.bg); }
     else el.style.removeProperty('--rc');
-    cell.classList.toggle('has-nc',!!nc);
-    if(dot){ dot.style.background=nc?nc.bg:'#fff'; dot.title=nc?`행 배경색: ${nc.l}`:'행 배경색 선택'; }
+    cell.classList.toggle('has-nc',!!stored);
+    if(dot){ dot.style.background=stored?stored.bg:'#fff'; dot.title=stored?(st.s==='done'?`행 배경색: ${stored.l} (처리날짜 입력으로 회색 표시 중)`:`행 배경색: ${stored.l}`):'행 배경색 선택'; }
   }
 }
 /* 가변 행 높이를 반영한 가상 스크롤. 긴 보장명과 확인사항의 실제 글꼴 폭을 측정합니다. */
