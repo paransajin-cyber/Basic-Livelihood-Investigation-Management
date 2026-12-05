@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.6.5 | 2026-12-04 | 처리날짜 입력 시 무조건 회색 -->
+<!-- APP_VERSION: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
+<!-- HISTORY: v1.7.1 | 2026-12-05 | 자산형성 월별집계 자산형성으로 합산 -->
+<!-- HISTORY: v1.7.0 | 2026-12-05 | 자산형성 탭 추가 -->
+<!-- HISTORY: v1.6.5 | 2026-12-04 | 처리날짜 입력 시 무조건 회색 -->
 <!-- HISTORY: v1.6.4 | 2026-12-05 | 정렬 순서 저장 반영 -->
 <!-- HISTORY: v1.6.3 | 2026-12-03 | 날짜순 정렬 순서 저장 반영 -->
 <html lang="ko">
@@ -78,9 +81,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .c{flex:none;height:100%;border-right:1px solid var(--line2)}
 .c input,.c select,.c textarea{width:100%;height:100%;border:0;background:transparent;padding:0 7px;font:14px;color:#000000;outline:none;border-radius:0}
 .c textarea{resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px;line-height:18px;display:block}
-.r[data-sheet="gicho"] .c:not(.num):not(.note) input,.r[data-sheet="pension"] .c:not(.num):not(.note) input,.r[data-sheet="juga"] .c:not(.num):not(.note) input,.r[data-sheet="jogun"] .c:not(.num):not(.note) input,.r[data-sheet="change"] .c:not(.num):not(.note):not(.calc) input{text-align:center}
-.r[data-sheet="gicho"] .c.hh input,.r[data-sheet="pension"] .c.hh input,.r[data-sheet="juga"] .c.hh input,.r[data-sheet="jogun"] .c.hh input,.r[data-sheet="change"] .c.hh input{text-align:center}.r[data-sheet="gicho"] .c.due,.r[data-sheet="juga"] .c.due{justify-content:center}
-.hd[data-sheet="gicho"] .h,.hd[data-sheet="pension"] .h,.hd[data-sheet="juga"] .h,.hd[data-sheet="jogun"] .h,.hd[data-sheet="change"] .h{justify-content:center;text-align:center}
+.r[data-sheet="gicho"] .c:not(.num):not(.note) input,.r[data-sheet="pension"] .c:not(.num):not(.note) input,.r[data-sheet="juga"] .c:not(.num):not(.note) input,.r[data-sheet="save"] .c:not(.num):not(.note) input,.r[data-sheet="jogun"] .c:not(.num):not(.note) input,.r[data-sheet="change"] .c:not(.num):not(.note):not(.calc) input{text-align:center}
+.r[data-sheet="gicho"] .c.hh input,.r[data-sheet="pension"] .c.hh input,.r[data-sheet="juga"] .c.hh input,.r[data-sheet="save"] .c.hh input,.r[data-sheet="jogun"] .c.hh input,.r[data-sheet="change"] .c.hh input{text-align:center}.r[data-sheet="gicho"] .c.due,.r[data-sheet="juga"] .c.due{justify-content:center}
+.hd[data-sheet="gicho"] .h,.hd[data-sheet="pension"] .h,.hd[data-sheet="juga"] .h,.hd[data-sheet="save"] .h,.hd[data-sheet="jogun"] .h,.hd[data-sheet="change"] .h{justify-content:center;text-align:center}
 .c.chk,.h.chk{display:flex;align-items:center;justify-content:center;padding:0}
 .c.chk input,.h.chk input{width:16px;height:16px;padding:0;cursor:pointer;accent-color:var(--accent)}
 .r.chk-on,.r.chk-on.odd{background:#e6f0ff}
@@ -218,7 +221,7 @@ h2:first-child{margin-top:0}
   .agg-kpi{grid-template-columns:1fr}
   .agg-scroll{padding:12px}
 }
-.setgrid{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:18px;max-width:1400px}
+.setgrid{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:18px;max-width:1800px}
 .setgrid label{display:flex;flex-direction:column;gap:5px;font-weight:600}
 .setgrid textarea{height:420px;resize:vertical;font:12.5px/1.5 ui-monospace,Consolas,"Malgun Gothic",monospace;border:1px solid var(--line);border-radius:5px;padding:8px}
 .note{color:var(--sub);font-weight:400;font-size:12px}
@@ -387,6 +390,7 @@ h2:first-child{margin-top:0}
   <button class="tab on" data-p="gicho">기초수급<small id="cnt-gicho"></small></button>
   <button class="tab" data-p="pension">기초연금<small id="cnt-pension"></small></button>
   <button class="tab" data-p="juga">주거복지<small id="cnt-juga"></small></button>
+  <button class="tab" data-p="save">자산형성<small id="cnt-save"></small></button>
   <button class="tab" data-p="jogun">조건부수급자<small id="cnt-jogun"></small></button>
   <button class="tab" data-p="change">급여변동<small id="cnt-change"></small></button>
   <button class="tab" data-p="agg">월별집계</button>
@@ -636,6 +640,7 @@ h2:first-child{margin-top:0}
         <label>행정동 <span class="note">한 줄에 하나씩</span><textarea id="sDong" spellcheck="false"></textarea></label>
         <label>기초수급 보장명 <span class="note">한 줄에 하나씩. 기초연금은 별도 시트입니다.</span><textarea id="sBen" spellcheck="false"></textarea></label>
         <label>주거복지 보장명 <span class="note">한 줄에 하나씩. 월별집계에는 &quot;주거복지&quot; 한 줄로 합산됩니다.</span><textarea id="sBenJ" spellcheck="false"></textarea></label>
+        <label>자산형성 보장명 <span class="note">한 줄에 하나씩. 예) 희망저축계좌2 / 청년내일저축계좌</span><textarea id="sBenSave" spellcheck="false"></textarea></label>
       </div>
       <div class="fld" style="margin-top:16px">
         <label>기한 임박 계산 기준
@@ -710,8 +715,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 const ROW_H=34, HEAD_H=32;
 const RESULTS=['책정','제외','중지','변경'];
 const RESULTS_J=['책정','제외','중지','변경'];          // 주거복지 처리구분
-const GRIDS=['gicho','pension','juga','jogun','change'];   // 표(그리드) 시트 (탭 순서)
-const BENSH=['gicho','juga'];             // 보장명을 여러 개 고르는 시트
+const GRIDS=['gicho','pension','juga','save','jogun','change'];   // 표(그리드) 시트 (탭 순서)
+const BENSH=['gicho','juga','save'];             // 보장명을 여러 개 고르는 시트 (자산형성은 기초수급·주거복지처럼 보장마다 처리구분 지정)
 const HOUSES=['자가','전세','월세','사용대차(미지급)','사용대차(별도가구)','공공임대(전세)','공공임대(매입)'];
 const HOUSE_ST=['완료','불가'];           // 주거형태별 확인 상태
 const COND_GUBUN=['조건제시유예','조건부과유예'];   // 조건부수급 구분
@@ -734,6 +739,7 @@ const HHTYPES=['단독(이혼)','단독(미혼)','단독(사별)','단독(사실
 const DEFAULT_DONGS=['안양1동','안양2동','안양3동','안양4동','안양5동','안양6동','안양7동','명학동','병목안동','석수1동','석수2동','충훈동','박달동','호현동','비산1동','비산2동','비산3동','부흥동','달안동','관양동','인덕원동','부림동','평촌동','평안동','귀인동','호계1동','호계2동','호계3동','범계동','신촌동','갈산동'];
 const DEFAULT_BEN=['생계','의료','주거','교육','해산','장제','자활'];
 const DEFAULT_BEN_J=['LH전세임대','GH전세임대','LH매입임대','GH매입임대','청년월세(국토부)','청년월세(안양시)','주거취약'];
+const DEFAULT_BEN_SAVE=['희망저축계좌2','청년내일저축계좌'];
 const DEFAULT_HOL=`2026-01-01 신정
 2026-02-16 설날 연휴
 2026-02-17 설날
@@ -781,7 +787,7 @@ const DEFAULT_HOL=`2026-01-01 신정
 2027-12-25 성탄절
 2027-12-27 대체공휴일(성탄절)`;
 
-const SHEET_NAME={gicho:'기초수급',pension:'기초연금',juga:'주거복지',jogun:'조건부수급자',change:'급여변동'};
+const SHEET_NAME={gicho:'기초수급',pension:'기초연금',juga:'주거복지',save:'자산형성',jogun:'조건부수급자',change:'급여변동'};
 /* 급여변동 시트: 보장구분과 그에 따른 급여구분 목록. 여기만 고치면 화면·엑셀 입력에 모두 반영됩니다. */
 const CHG_MAP={
   '생계':['생계'],
@@ -846,6 +852,20 @@ const COLS={
     {k:'inc',l:'소득인정액',w:118,t:'money'},
     {k:'note',l:'확인사항',w:500,t:'text'}
   ],
+  save:[
+    {k:'dong',l:'행정동',w:76,t:'sel',o:()=>settings.dongs},
+    {k:'apply',l:'신청일',w:90,t:'date'},
+    {k:'recv',l:'접수일',w:90,t:'date'},
+    {k:'due',l:'처리기한',w:110,t:'date'},
+    {k:'done',l:'처리날짜',w:98,t:'date'},
+    {k:'name',l:'이름',w:84,t:'text'},
+    {k:'rrn',l:'주민등록번호',w:140,t:'rrn'},
+    {k:'hh',l:'가구원수',w:76,t:'int'},
+    {k:'ben',l:'보장명',w:190,t:'multi',o:()=>settings.benefitsSave},
+    {k:'inc',l:'소득인정액',w:118,t:'money'},
+    {k:'reason',l:'판정사유',w:220,t:'text'},
+    {k:'note',l:'확인사항',w:500,t:'text'}
+  ],
   jogun:[
     {k:'dong',l:'관리행정동',w:90,t:'sel',o:()=>settings.dongs},
     {k:'gubun',l:'구분',w:118,t:'sel',o:()=>COND_GUBUN},
@@ -884,16 +904,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 
 /* ---------- 상태 ---------- */
-let settings={dongs:DEFAULT_DONGS.slice(),benefits:DEFAULT_BEN.slice(),benefitsJ:DEFAULT_BEN_J.slice(),holidays:parseHolText(DEFAULT_HOL).list,left:'근무일'};
-const data={gicho:[],pension:[],juga:[],jogun:[],change:[]};
-const view={gicho:[],pension:[],juga:[],jogun:[],change:[]};
-const filt={gicho:{q:'',dong:'',st:'',ben:''},pension:{q:'',dong:'',st:'',ben:''},juga:{q:'',dong:'',st:'',ben:''},jogun:{q:'',dong:'',st:'',ben:''},change:{q:'',dong:'',st:'',ben:''}};
+let settings={dongs:DEFAULT_DONGS.slice(),benefits:DEFAULT_BEN.slice(),benefitsJ:DEFAULT_BEN_J.slice(),benefitsSave:DEFAULT_BEN_SAVE.slice(),holidays:parseHolText(DEFAULT_HOL).list,left:'근무일'};
+const data={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
+const view={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
+const filt={gicho:{q:'',dong:'',st:'',ben:''},pension:{q:'',dong:'',st:'',ben:''},juga:{q:'',dong:'',st:'',ben:''},save:{q:'',dong:'',st:'',ben:''},jogun:{q:'',dong:'',st:'',ben:''},change:{q:'',dong:'',st:'',ben:''}};
 let jogunSort='';   // 조건부수급자 유효일자 정렬: '' 입력 순서, 'valid-asc' 오름차순, 'valid-desc' 내림차순
 /* 기초수급·기초연금·주거복지 날짜 머리글(신청일·접수일·처리날짜) 클릭 정렬. 시트별 {k:열키, dir:1(오름)|-1(내림)}, null = 입력 순서 */
-const DATE_SORT_SH=['gicho','pension','juga'], DATE_SORT_COLS=['apply','recv','done'];
-const dateSort={gicho:null,pension:null,juga:null};
-const scrollPos={gicho:null,pension:null,juga:null,jogun:null,change:null};   // null = 아직 열어 본 적 없는 시트 → 처음 열 때 마지막 레코드로 이동
-const dupMap={gicho:new Map(),pension:new Map(),juga:new Map(),jogun:new Map(),change:new Map()};
+const DATE_SORT_SH=['gicho','pension','juga','save'], DATE_SORT_COLS=['apply','recv','done'];
+const dateSort={gicho:null,pension:null,juga:null,save:null};
+const scrollPos={gicho:null,pension:null,juga:null,save:null,jogun:null,change:null};   // null = 아직 열어 본 적 없는 시트 → 처음 열 때 마지막 레코드로 이동
+const dupMap={gicho:new Map(),pension:new Map(),juga:new Map(),save:new Map(),jogun:new Map(),change:new Map()};
 let extras=[];          // 불러온 파일에 있던 다른 시트(보존용)
 let legacyPenBen=false; // 불러온 파일의 기초연금 시트에 예전 '보장명' 열이 남아 있는지
 let curSheet='gicho';
@@ -948,8 +968,8 @@ function remaining(today,due){
   let n=0; const d=new Date(e); while(d<t){ d.setUTCDate(d.getUTCDate()+1); if(isBiz(d)) n++; }
   return -Math.max(1,n);
 }
-function rowStatus(row){
-  const due=row.recv?calcDue(row.recv):(isDate(row.valid)?row.valid:'');   // 조건부수급자는 접수일이 없어 유효일자를 기한으로 본다
+function rowStatus(row,sh){
+  const due=sh==='save'?(isDate(row.due)?row.due:''):(row.recv?calcDue(row.recv):(isDate(row.valid)?row.valid:''));   // 자산형성는 처리기한 직접입력, 조건부수급자는 접수일이 없어 유효일자를 기한으로 본다
   if(row.done || row.decD) return {s:'done',due,badge:due?'':'',warn:false};
   if(!due) return {s:'none',due:'',badge:''};
   const r=row.recv ? remaining(todayStr(),due)
@@ -977,7 +997,7 @@ function parseHolText(txt){
   return {list,bad};
 }
 const linesOf=t=>String(t).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-const benOpts=sh=>sh==='juga'?settings.benefitsJ:settings.benefits;   // 시트별 보장명 목록
+const benOpts=sh=>sh==='juga'?settings.benefitsJ:sh==='save'?settings.benefitsSave:settings.benefits;   // 시트별 보장명 목록
 const resList=sh=>sh==='juga'?RESULTS_J:RESULTS;                        // 시트별 처리구분 목록
 
 /* ---------- 행 ---------- */
@@ -1061,7 +1081,7 @@ function passes(sh,row,f){
   if(sh==='change'&&f.ben&&row.bj!==f.ben) return false;   // 급여변동은 보장구분으로 거른다   // 조건부수급은 보장 대신 구분(조건제시유예·조건부과유예)으로 거른다
   if(f.q){ const q=f.q.toLowerCase(); const hay=((row.name||'')+' '+(row.target||'')+' '+(row.gubun||'')+' '+(row.reason||'')+' '+(row.gp||'')+' '+(row.mgr||'')+' '+(row.rrn||'')+' '+digits(row.rrn)+' '+(row.note||'')).toLowerCase(); if(!hay.includes(q)&&!hay.includes(digits(q)&&digits(q).length>=3?digits(q):'\u0000')) return false; }
   if(f.st){
-    const st=rowStatus(row).s;
+    const st=rowStatus(row,sh).s;
     if(f.st==='pending'&&row.done) return false;
     if(f.st==='urgent'&&!(st==='over'||st==='red'||st==='orange')) return false;
     if(f.st==='over'&&st!=='over') return false;
@@ -1106,7 +1126,7 @@ function buildView(sh){
 }
 function buildDup(sh){
   const m=new Map();
-  if(sh==='change'){ dupMap[sh]=m; return; }   // 급여변동은 한 사람이 여러 줄(보장·급여구분별)일 수 있어 중복 표시를 하지 않는다
+  if(sh==='change'){ dupMap[sh]=m; return; }   // 급여변동은 한 사람이 보장·급여구분별로 여러 줄일 수 있어 중복 표시를 하지 않는다
   data[sh].forEach(r=>{ const d=digits(r.rrn); if(d.length===13) m.set(d,(m.get(d)||0)+1); });
   dupMap[sh]=m;
 }
@@ -1170,7 +1190,7 @@ function buildRow(vp){
 }
 /* 행 색상·처리기한·경고 표시 갱신 */
 function decorate(el,row){
-  const sh=curSheet, st=rowStatus(row), vp=+el.dataset.v;
+  const sh=curSheet, st=rowStatus(row,curSheet), vp=+el.dataset.v;
   const dup=(dupMap[sh].get(digits(row.rrn))||0)>1;
   el.className='r'+(vp%2?' odd':'')+' st-'+st.s;
   if(sh==='jogun' && st.s==='done') el.classList.add('jogun-done');
@@ -1178,7 +1198,7 @@ function decorate(el,row){
 // 이전 행과 처리기한이 다르면 구분선 표시 (조건부수급은 제외)
 if(vp>0 && sh!=='jogun'){
   const prevRow=data[sh][view[sh][vp-1]];
-  const prevDue=rowStatus(prevRow).due;
+  const prevDue=rowStatus(prevRow,sh).due;
 
   if(prevDue!==st.due && (prevDue || st.due)){
     el.classList.add('due-break');
@@ -1201,7 +1221,7 @@ if(vp>0 && sh!=='jogun'){
   if(rc) rc.style.color = rc.value==='책정' ? '#1c5bd8' : rc.value==='제외' ? '#d13434' : '';
   if(rc) rc.parentNode.classList.toggle('warn',!!row.done&&!rs.all);
   const bc=el.querySelector('[data-c="ben"]');
-  if(bc&&sh==='gicho') bc.parentNode.classList.toggle('warn',!!row.done&&!rs.all);
+  if(bc&&(sh==='gicho'||sh==='save')) bc.parentNode.classList.toggle('warn',!!row.done&&!rs.all);
   if(dn) dn.parentNode.classList.toggle('warn',rs.any&&!row.done);
   const rr=el.querySelector('[data-c="rrn"]'); if(rr) rr.parentNode.classList.toggle('dupc',dup);
   if(rr) rr.title=dup?'같은 주민등록번호가 여러 행에 있습니다':'';
@@ -1656,7 +1676,7 @@ function updateStats(){
     if(isBlank(sh,row)) continue; total++;
     if(row.done) done++;
     { const rs=resState(sh,row); if((row.done&&!rs.all)||(rs.any&&!row.done)) incomplete++; }
-    const s=rowStatus(row).s; if(s==='over') o++; else if(s==='red') r++; else if(s==='orange') g++;
+    const s=rowStatus(row,sh).s; if(s==='over') o++; else if(s==='red') r++; else if(s==='orange') g++;
   }
   const set=(id,n,txt)=>{ const b=$(id); b.textContent=txt+' '+n+'건'; b.classList.toggle('zero',n===0); };
   set('chOrange',g,'주황(4일 이내)'); set('chRed',r,'빨강(2일 이내)'); set('chOver',o,'기한 초과');
@@ -1721,6 +1741,10 @@ function resultsOf(sh,r){
     return [{b:r.bj,r:'변경'}];
   }
   if(sh==='pension') return [{b:'기초연금',r:r.res}];
+  if(sh==='save'){   // 자산형성은 보장명과 관계없이 '자산형성' 한 줄로 집계. 한 행에서 같은 처리구분은 1건만 센다 (주거복지와 동일)
+    const e=benefitResults(r), rs=e.length?[...new Set(e.map(x=>x.r))]:[r.res];
+    return rs.map(x=>({b:'자산형성',r:x}));
+  }
   if(sh==='juga'){   // 주거복지는 보장명과 관계없이 한 줄로 집계. 한 행에서 같은 처리구분은 1건만 센다
     const e=benefitResults(r), rs=e.length?[...new Set(e.map(x=>x.r))]:[r.res];
     return rs.map(x=>({b:'주거복지',r:x}));
@@ -1730,7 +1754,7 @@ function resultsOf(sh,r){
 }
 function aggregate(year,month,dong){
   // 급여변동 시트의 보장구분도 집계표에 표시
-  const names=[...settings.benefits,'기초연금','주거복지',...CHG_BJ];
+  const names=[...settings.benefits,'기초연금','주거복지','자산형성',...CHG_BJ];
   const map=new Map(names.map(n=>[n,newAgg()]));
 
   for(const sh of GRIDS) for(const r of data[sh]){
@@ -1782,11 +1806,12 @@ function recvNamesOf(sh,r){
   if(sh==='jogun') return [];   // 조건부수급은 접수일이 없어 월별집계(신청현황)에 포함하지 않는다
   if(sh==='pension') return ['기초연금'];
   if(sh==='juga') return ['주거복지'];                       // 보장이 여러 개여도 1행 1건
+  if(sh==='save') return ['자산형성'];   // 자산형성는 보장명과 관계없이 '자산형성' 1건으로 집계
   const ns=[...new Set(benefitEntries(r.ben).map(x=>x.n))];
   return ns.length?ns:['(보장명 없음)'];
 }
 function aggregateRecv(year,month,dong){
-  const names=[...settings.benefits,'기초연금','주거복지'];
+  const names=[...settings.benefits,'기초연금','주거복지','자산형성'];
   const map=new Map(names.map(n=>[n,{n:0,p:0}]));
   for(const sh of GRIDS) for(const r of data[sh]){
     if(!isDate(r.recv)) continue;
@@ -1984,6 +2009,7 @@ function fillSettings(){
   $('sDong').value=settings.dongs.join('\n');
   $('sBen').value=settings.benefits.join('\n');
   $('sBenJ').value=settings.benefitsJ.join('\n');
+  $('sBenSave').value=settings.benefitsSave.join('\n');
   $('sLeft').value=settings.left;
   holSet();
   const ys=[...new Set(settings.holidays.map(h=>h.d.slice(0,4)))];
@@ -1992,9 +2018,9 @@ function fillSettings(){
 $('sApply').onclick=()=>{
   const h=parseHolText($('sHol').value);
   if(h.bad.length){ alert('공휴일 '+h.bad.join(', ')+'번째 줄의 날짜 형식을 확인해 주세요. (예: 2026-12-25 성탄절)'); return; }
-  const dongs=linesOf($('sDong').value), bens=linesOf($('sBen').value), bensJ=linesOf($('sBenJ').value);
-  if(!dongs.length||!bens.length||!bensJ.length){ alert('행정동과 보장명(기초수급·주거복지)은 하나 이상 있어야 합니다.'); return; }
-  settings.holidays=h.list; settings.dongs=dongs; settings.benefits=bens; settings.benefitsJ=bensJ; settings.left=$('sLeft').value;
+  const dongs=linesOf($('sDong').value), bens=linesOf($('sBen').value), bensJ=linesOf($('sBenJ').value), bensSave=linesOf($('sBenSave').value);
+  if(!dongs.length||!bens.length||!bensJ.length||!bensSave.length){ alert('행정동과 보장명(기초수급·주거복지·자산형성)은 하나 이상 있어야 합니다.'); return; }
+  settings.holidays=h.list; settings.dongs=dongs; settings.benefits=bens; settings.benefitsJ=bensJ; settings.benefitsSave=bensSave; settings.left=$('sLeft').value;
   resetCaches(); fillDatalists(); fillSettings(); markDirty();
   $('aY').dataset.stale='1';
   toast('설정을 적용했습니다');
@@ -2059,6 +2085,7 @@ function getAoas(){
   settings.dongs.forEach(d=>sa.push(['행정동',d,'']));
   settings.benefits.forEach(b=>sa.push(['기초수급보장',b,'']));
   settings.benefitsJ.forEach(b=>sa.push(['주거복지보장',b,'']));
+  settings.benefitsSave.forEach(b=>sa.push(['자산형성보장',b,'']));
   sa.push(['옵션','남은일수기준',settings.left]);
   out.set=sa;
   return out;
@@ -2377,14 +2404,15 @@ async function verifyOutput(out,tinfo,sst){
 async function patchExisting(buf){
   let wb;
   try{ wb=XLSX.read(buf,{type:'array',sheetRows:1}); }catch(e){ throw new PatchError('기존 파일을 읽을 수 없습니다'); }
-  const names={gicho:SHEET_NAME.gicho,pension:SHEET_NAME.pension,juga:SHEET_NAME.juga,jogun:SHEET_NAME.jogun,change:SHEET_NAME.change,set:SET_SHEET};
+  const names={gicho:SHEET_NAME.gicho,pension:SHEET_NAME.pension,juga:SHEET_NAME.juga,save:SHEET_NAME.save,jogun:SHEET_NAME.jogun,change:SHEET_NAME.change,set:SET_SHEET};
   const newJuga=!wb.SheetNames.includes(names.juga);   // 주거복지 시트가 없던 예전 파일: 기존 서식은 그대로 두고 시트만 새로 끼워 넣는다
+  const newSave=!wb.SheetNames.includes(names.save);   // 자산형성 시트가 없던 예전 파일도 같은 방식으로 끼워 넣는다
   const newJogun=!wb.SheetNames.includes(names.jogun); // 조건부수급 시트가 없던 예전 파일도 같은 방식으로 끼워 넣는다
   const newChange=!wb.SheetNames.includes(names.change); // 급여변동 시트가 없던 파일도 같은 방식으로, 조건부수급자 시트 바로 오른쪽에 끼워 넣는다
-  for(const k in names){ if((k==='juga'&&newJuga)||(k==='jogun'&&newJogun)||(k==='change'&&newChange)) continue; const ws=wb.Sheets[names[k]]; if(!ws||!ws['!ref']) return null; }
+  for(const k in names){ if((k==='juga'&&newJuga)||(k==='save'&&newSave)||(k==='jogun'&&newJogun)||(k==='change'&&newChange)) continue; const ws=wb.Sheets[names[k]]; if(!ws||!ws['!ref']) return null; }
   const A=getAoas(), lay={};
   for(const k of GRIDS){
-    if((k==='juga'&&newJuga)||(k==='jogun'&&newJogun)||(k==='change'&&newChange)){ lay[k]={r0:0,cols:[...COLS[k].map((_,i)=>i),...(NOCOLOR.includes(k)?[]:[COLS[k].length])]}; continue; }
+    if((k==='juga'&&newJuga)||(k==='save'&&newSave)||(k==='jogun'&&newJogun)||(k==='change'&&newChange)){ lay[k]={r0:0,cols:[...COLS[k].map((_,i)=>i),...(NOCOLOR.includes(k)?[]:[COLS[k].length])]}; continue; }
     const ws=wb.Sheets[names[k]], rg=XLSX.utils.decode_range(ws['!ref']), heads={};
     for(let c=rg.s.c;c<=rg.e.c;c++){ const cell=ws[XLSX.utils.encode_cell({r:rg.s.r,c})]; if(cell&&cell.v!=null) heads[String(cell.v).replace(/\s+/g,'')]=c; }   // '관리\n행정동'처럼 줄바뀐 머리글도 '관리행정동'으로 읽는다
     const ncOn=!NOCOLOR.includes(k);
@@ -2402,7 +2430,7 @@ async function patchExisting(buf){
   const stE=by.get('xl/styles.xml'), wrapper=makeWrapper(stE?await zText(stE):'');
   const rid={}; (wbXml.match(/<sheet\b[^>]*>/g)||[]).forEach(t=>{ rid[unXml(getAttr(t,'name')||'')]=getAttr(t,'r:id'); });
   const tgt={}; (relXml.match(/<Relationship\b[^>]*>/g)||[]).forEach(t=>{ tgt[getAttr(t,'Id')]=getAttr(t,'Target'); });
-  const missingSheets=[]; if(newJuga) missingSheets.push('juga'); if(newJogun) missingSheets.push('jogun'); if(newChange) missingSheets.push('change');
+  const missingSheets=[]; if(newJuga) missingSheets.push('juga'); if(newSave) missingSheets.push('save'); if(newJogun) missingSheets.push('jogun'); if(newChange) missingSheets.push('change');
   if(missingSheets.length){
     if(!/<\/sheets>/.test(wbXml)||!/<\/Relationships>/.test(relXml)) throw new PatchError('통합 문서 구조를 확인할 수 없습니다');
     const ctE=by.get('[Content_Types].xml');
@@ -2431,8 +2459,8 @@ async function patchExisting(buf){
       const nextId=Math.max(0,...(wbXml.match(/<sheet\b[^>]*>/g)||[]).map(t=>+getAttr(t,'sheetId')||0))+1;
       const shTag='<sheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" name="'+xmlEsc(names[nk])+'" sheetId="'+nextId+'" r:id="'+nrid+'"/>';
       const curOrder=(wbXml.match(/<sheet\b[^>]*>/g)||[]).map(x=>unXml(getAttr(x,'name')||''));
-      const afterIdx=nk==='change'?curOrder.indexOf(names.jogun):-1;
-      if(afterIdx>=0&&afterIdx<curOrder.length-1){   // 조건부수급자 시트 바로 오른쪽에 넣는다. 뒤 시트의 번호가 하나씩 밀리므로 번호로 시트를 가리키는 값(필터 이름·활성 탭)도 같이 민다
+      const afterIdx=nk==='save'?curOrder.indexOf(names.juga):nk==='change'?curOrder.indexOf(names.jogun):-1;
+      if(afterIdx>=0&&afterIdx<curOrder.length-1){   // 자산형성는 주거복지 바로 오른쪽, 급여변동은 조건부수급자 시트 바로 오른쪽에 넣는다. 뒤 시트의 번호가 하나씩 밀리므로 번호로 시트를 가리키는 값(필터 이름·활성 탭)도 같이 민다
         const tags=wbXml.match(/<sheet\b[^>]*>/g), anchor=tags[afterIdx], pos=wbXml.indexOf(anchor)+anchor.length;
         wbXml=wbXml.slice(0,pos)+shTag+wbXml.slice(pos);
         wbXml=wbXml.replace(/(<definedName\b[^>]*\slocalSheetId\s*=\s*")(\d+)(")/g,(a,p,n,q)=>p+(+n>afterIdx?+n+1:+n)+q);
@@ -2448,7 +2476,7 @@ async function patchExisting(buf){
   let sst=[];   // 공유 문자열(표 머리글 확인용)
   { const sr=(relXml.match(/<Relationship\b[^>]*>/g)||[]).find(t=>/\/sharedStrings$/.test(getAttr(t,'Type')||'')), sp=sr?resolvePath('xl/',getAttr(sr,'Target')||''):'xl/sharedStrings.xml', se=by.get(sp);
     if(se) sst=parseSst(await zText(se)); }
-  for(const k of ['gicho','pension','juga','jogun','change','set']){
+  for(const k of ['gicho','pension','juga','save','jogun','change','set']){
     const t=tgt[rid[names[k]]]; if(!t) throw new PatchError('시트 위치를 찾을 수 없습니다: '+names[k]);
     const path=resolvePath('xl/',t), e=by.get(path); if(!e) throw new PatchError('시트 파일이 없습니다: '+names[k]);
     const wj=k==='set'?-1:COLS[k].findIndex(c=>c.k==='note');
@@ -2992,7 +3020,7 @@ function normCell(col,v){
 function resetData(){ for(const sh of GRIDS) data[sh]=[blankRow(sh)]; extras=[]; }
 function loadWorkbook(wb){
   legacyPenBen=false;
-  const known=[SHEET_NAME.gicho,SHEET_NAME.pension,SHEET_NAME.juga,SHEET_NAME.jogun,SHEET_NAME.change,SET_SHEET];
+  const known=[SHEET_NAME.gicho,SHEET_NAME.pension,SHEET_NAME.juga,SHEET_NAME.save,SHEET_NAME.jogun,SHEET_NAME.change,SET_SHEET];
   extras=wb.SheetNames.filter(n=>!known.includes(n)).map(n=>({name:n,ws:wb.Sheets[n]}));
   for(const sh of GRIDS){
     const ws=wb.Sheets[SHEET_NAME[sh]]; const out=[];
@@ -3017,7 +3045,7 @@ function loadWorkbook(wb){
   const ss=wb.Sheets[SET_SHEET];
   if(ss){
     const aoa=XLSX.utils.sheet_to_json(ss,{header:1,defval:''});
-    const hol=[],dongs=[],bens=[],bensJ=[]; let left=settings.left;
+    const hol=[],dongs=[],bens=[],bensJ=[],bensSave=[]; let left=settings.left;
     for(let i=1;i<aoa.length;i++){
       const g=String(aoa[i][0]==null?'':aoa[i][0]).trim(), vraw=aoa[i][1];
       const v=String(vraw==null?'':vraw).trim(), n=String(aoa[i][2]==null?'':aoa[i][2]).trim();
@@ -3025,12 +3053,14 @@ function loadWorkbook(wb){
       else if(g==='행정동'&&v) dongs.push(v);
       else if(g==='기초수급보장'&&v) bens.push(v);
       else if(g==='주거복지보장'&&v) bensJ.push(v);
+      else if(g==='자산형성보장'&&v) bensSave.push(v);
       else if(g==='옵션'&&v==='남은일수기준'&&(n==='근무일'||n==='달력일')) left=n;
     }
     if(hol.length) settings.holidays=hol.sort((a,b)=>a.d<b.d?-1:1);
     if(dongs.length) settings.dongs=dongs;
     if(bens.length) settings.benefits=bens;
     if(bensJ.length) settings.benefitsJ=bensJ;
+    if(bensSave.length) settings.benefitsSave=bensSave;
     settings.left=left;
   }
   resetCaches();
