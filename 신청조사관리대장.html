@@ -1,11 +1,9 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.3 | 2026-12-07 | 기초연금 조사결과 자동작성 추가 -->
+<!-- APP_VERSION: v1.7.4 | 2026-12-07 | 팝업창 색상 및 테두리 지정  -->
+<!-- HISTORY: v1.7.3 | 2026-12-07 | 기초연금 조사결과 자동작성 추가 -->
 <!-- HISTORY: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
 <!-- HISTORY: v1.7.1 | 2026-12-05 | 자산형성 월별집계 자산형성으로 합산 -->
-<!-- HISTORY: v1.7.0 | 2026-12-05 | 자산형성 탭 추가 -->
-<!-- HISTORY: v1.6.5 | 2026-12-04 | 처리날짜 입력 시 무조건 회색 -->
-<!-- HISTORY: v1.6.4 | 2026-12-05 | 정렬 순서 저장 반영 -->
-<!-- HISTORY: v1.6.3 | 2026-12-03 | 날짜순 정렬 순서 저장 반영 -->
+
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -92,6 +90,21 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .c.ben .ben-button{width:100%;min-height:100%;border:0;background:transparent;padding:5px 7px;font:inherit;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .c.ben .ben-button:hover{background:var(--accent-bg)}
 .ben-menu{position:fixed;z-index:30;min-width:280px;max-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);padding:8px}
+/* 하위 선택 팝업: 표 배경(흰색)과 구분되도록 색·테두리·그림자 */
+.ben-menu{background:#f5f8fc;border:1px solid #8fa9c2;border-top:3px solid var(--accent);border-radius:6px;box-shadow:0 8px 24px rgba(27,36,48,.22),0 2px 6px rgba(27,36,48,.12)}
+.ben-menu label{border-radius:4px}
+.ben-menu label:hover{background:var(--accent-bg)}
+.ben-menu .bulk{border-bottom-color:#c9d6e3}
+/* 목록 선택 칸(가구유형·처리구분·근로능력 등) 팝업 */
+.sel-menu{min-width:120px;max-height:260px;padding:4px}
+.sel-menu .so{display:block;width:100%;padding:6px 10px;border:0;border-radius:4px;background:transparent;font:inherit;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}
+.sel-menu .so:hover{background:var(--accent-bg)}
+.sel-menu .so.on{background:var(--accent);color:#fff}
+.sel-menu .so.cur{font-weight:700}
+.sel-menu .so.cur::after{content:' \2713';font-weight:700}
+.sel-menu .sn{padding:6px 10px;color:var(--sub);font-size:12px}
+.c input[data-list]{cursor:pointer}
+.c:focus-within input[data-list]{cursor:text}
 .ben-menu label{display:flex;align-items:center;gap:8px;padding:4px;cursor:pointer}
 .ben-menu input{accent-color:var(--accent)}
 .ben-menu .bulk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line2);color:var(--sub);font-size:12px}
@@ -694,8 +707,8 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
       <div class="cx-dash">
         <div class="cx-toolbar">
           <div>
-            <h2 class="cx-title">기초연금 조사결과</h2>
-            <p class="cx-sub">소득재산상세내역 엑셀을 불러오면 소득인정액을 계산하고 조사결과서를 만듭니다. 불러온 파일과 입력값은 저장되지 않으며 신청대장 데이터에 영향을 주지 않습니다.</p>
+            <h2 class="cx-title">기초연금 조사결과 자동생성기</h2>
+            <p class="cx-sub">소득재산상세내역 엑셀을 불러오면 소득인정액을 계산하고 조사결과서를 만듭니다. 결과를 복사하여 상담내역에 입력하시기 바랍니다.</p>
           </div>
           <div class="cx-today pr-filebox">불러온 파일<b id="prFileName">없음</b></div>
         </div>
@@ -734,7 +747,7 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
           <section class="cx-card c-green" id="prCardFile">
             <div class="cx-head">
               <span class="cx-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg></span>
-              <div class="cx-grow"><h3>엑셀 업로드 및 가구정보</h3><p>소득재산상세내역.xlsx · 첫 시트 A~D열 (항목명 · 자산명 · 금액 · 세부내역)</p></div>
+              <div class="cx-grow"><h3>엑셀 업로드 및 가구정보</h3><p>소득재산상세 → 소득인정액 계산에서 소득재산상세내역.xlsx 다운로드(오른쪽 상단 버튼)</p></div>
               <button type="button" class="cx-reset" id="prClear">초기화</button>
             </div>
             <div class="cx-form">
@@ -1364,7 +1377,7 @@ function cellHtml(sh,col,row){
   if(col.t==='sel'){
     const opts=col.dep?col.dep(row):col.k==='reason'?condReasons(row.gubun):col.o();   // 유예사유·급여구분은 상위 구분에 맞는 목록으로 검사한다
     const bad=v&&!opts.includes(v)?' class="bad"':'';
-    return `<div class="c" ${w}><input type="text" data-c="${col.k}" list="dl-${sh}-${col.k}" value="${esc(v==null?'':v)}" autocomplete="off" spellcheck="false"${bad}></div>`;
+    return `<div class="c" ${w}><input type="text" data-c="${col.k}" data-list="dl-${sh}-${col.k}" role="combobox" aria-haspopup="listbox" aria-expanded="false" value="${esc(v==null?'':v)}" autocomplete="off" spellcheck="false"${bad}></div>`;
   }
   let val=v==null?'':v, cls='c', extra='';
   if(col.t==='money') val=fmtNum(v);
@@ -1764,12 +1777,106 @@ layer.addEventListener('keydown',e=>{
     const to=c.vp+(e.shiftKey?-1:1);
     if(to>=0&&to<view[c.sh].length) focusCell(to,ci);
   }
-  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&c.t.tagName==='INPUT'&&!c.t.getAttribute('list')){
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&c.t.tagName==='INPUT'&&!c.t.dataset.list){
     if(e.isComposing||e.keyCode===229) return;
     e.preventDefault(); const to=c.vp+(e.key==='ArrowDown'?1:-1);
     if(to>=0&&to<view[c.sh].length) focusCell(to,ci);
   }
 });
+/* ===== 목록 선택 칸 팝업(브라우저 기본 datalist 대신 사용: 색·테두리 지정 가능) ===== */
+const selMenu=(()=>{
+  let menu=null, inp=null, items=[], act=-1;
+  const norm=v=>String(v==null?'':v).replace(/\s+/g,'').toLowerCase();
+  function opts(input){
+    const dl=document.getElementById(input.dataset.list);
+    return dl?[...dl.options].map(o=>o.value):[];
+  }
+  function close(){
+    if(menu){ menu.remove(); menu=null; }
+    if(inp) inp.setAttribute('aria-expanded','false');
+    inp=null; items=[]; act=-1;
+  }
+  function place(){
+    if(!menu||!inp) return;
+    const r=inp.closest('.c').getBoundingClientRect();
+    menu.style.minWidth=Math.max(120,Math.round(r.width))+'px';
+    const h=menu.offsetHeight, w=menu.offsetWidth;
+    let top=r.bottom+2;
+    if(top+h>window.innerHeight-8&&r.top-h-2>8) top=r.top-h-2;   // 아래 공간이 부족하면 위로 연다
+    menu.style.top=Math.max(8,top)+'px';
+    menu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+  }
+  function draw(filter){
+    if(!menu||!inp) return;
+    const all=opts(inp), q=filter?norm(inp.value):'';
+    items=q?all.filter(o=>norm(o).includes(q)):all;
+    const cur=norm(inp.value);
+    act=items.findIndex(o=>norm(o)===cur);
+    menu.innerHTML=items.length
+      ? items.map((o,i)=>`<button type="button" class="so${norm(o)===cur?' cur':''}${i===act?' on':''}" role="option" data-i="${i}" tabindex="-1">${esc(o)}</button>`).join('')
+      : '<div class="sn">일치하는 항목이 없습니다</div>';
+    place();
+  }
+  function hilite(i){
+    if(!menu||!items.length) return;
+    act=(i+items.length)%items.length;
+    menu.querySelectorAll('.so').forEach((b,k)=>b.classList.toggle('on',k===act));
+    const b=menu.querySelector('.so.on'); if(b) b.scrollIntoView({block:'nearest'});
+  }
+  function pick(i){
+    if(!inp||i<0||i>=items.length) return;
+    const t=inp;
+    t.value=items[i];
+    t.classList.remove('bad');
+    t.dispatchEvent(new Event('input',{bubbles:true}));   // 기존 입력 처리(row 반영·자동저장 표시)를 그대로 탄다
+    close();
+    t.focus();
+  }
+  function open(input){
+    if(inp===input&&menu) return;
+    close();
+    if(!input||!input.isConnected||input.readOnly) return;
+    inp=input;
+    menu=document.createElement('div');
+    menu.className='ben-menu sel-menu';
+    menu.setAttribute('role','listbox');
+    menu.addEventListener('mousedown',e=>{
+      e.preventDefault();   // 입력칸의 포커스를 유지한다(스크롤바 클릭 포함)
+      const b=e.target.closest('.so'); if(b) pick(+b.dataset.i);
+    });
+    document.body.appendChild(menu);
+    inp.setAttribute('aria-expanded','true');
+    draw(false);
+    if(act>=0) hilite(act);
+  }
+  // 기존 focusin(상위 구분에 따른 목록 갱신)보다 뒤에 등록되어 갱신된 목록으로 연다
+  layer.addEventListener('focusin',e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.list) open(t); });
+  layer.addEventListener('mousedown',e=>{
+    const t=e.target;
+    if(t&&t.dataset&&t.dataset.list&&document.activeElement===t&&!menu) setTimeout(()=>open(t),0);   // 닫은 뒤 다시 클릭하면 다시 연다
+  });
+  layer.addEventListener('input',e=>{ if(e.target===inp&&menu) draw(true); });
+  layer.addEventListener('focusout',e=>{ if(e.target===inp) close(); });
+  layer.addEventListener('keydown',e=>{
+    const t=e.target; if(!t||!t.dataset||!t.dataset.list) return;
+    if(e.isComposing||e.keyCode===229) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      if(!menu){ open(t); return; }
+      hilite(act<0?(e.key==='ArrowDown'?0:items.length-1):act+(e.key==='ArrowDown'?1:-1));
+    } else if(e.key==='Enter'&&menu&&act>=0&&!e.ctrlKey&&!e.shiftKey){
+      const cur=norm(t.value), chosen=items[act];
+      if(norm(chosen)!==cur){ e.preventDefault(); e.stopImmediatePropagation(); pick(act); }   // 값이 바뀌면 선택만, 같으면 기존처럼 다음 행으로
+      else close();
+    } else if(e.key==='Escape'&&menu){
+      e.preventDefault(); e.stopImmediatePropagation(); close();
+    } else if(e.key==='Tab') close();
+  },true);
+  body.addEventListener('scroll',close,{passive:true});
+  window.addEventListener('resize',close);
+  window.addEventListener('scroll',e=>{ if(menu&&!menu.contains(e.target)) close(); },true);
+  return {close};
+})();
 layer.addEventListener('click',e=>{
   const x=e.target.closest('.x'); if(!x) return;
   const el=x.closest('.r'), sh=curSheet, di=+el.dataset.i, row=data[sh][di];
