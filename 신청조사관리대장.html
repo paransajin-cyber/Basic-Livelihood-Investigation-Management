@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
+<!-- APP_VERSION: v1.7.3 | 2026-12-07 | 기초연금 조사결과 자동작성 추가 -->
+<!-- HISTORY: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
 <!-- HISTORY: v1.7.1 | 2026-12-05 | 자산형성 월별집계 자산형성으로 합산 -->
 <!-- HISTORY: v1.7.0 | 2026-12-05 | 자산형성 탭 추가 -->
 <!-- HISTORY: v1.6.5 | 2026-12-04 | 처리날짜 입력 시 무조건 회색 -->
@@ -260,6 +261,7 @@ h2:first-child{margin-top:0}
 .cx-in:focus,.cx-in:focus-visible{outline:none;border-color:var(--c);background:#fff;box-shadow:0 0 0 4px var(--cring)}
 .cx-chip{flex:none;height:42px;padding:0 12px;border:1px solid #d7dee8;border-radius:11px;background:#fff;font-weight:700;font-size:13px;color:var(--c)}
 .cx-chip:hover{background:var(--cbg);border-color:var(--c)}
+.cx-chip:disabled{opacity:.45;cursor:not-allowed;background:#fff;border-color:#d7dee8}
 .cx-opts{display:flex;gap:8px;flex-wrap:wrap}
 .cx-chk{position:relative;cursor:pointer;user-select:none}
 .cx-chk input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -373,6 +375,59 @@ h2:first-child{margin-top:0}
 /* 안전장치: decorate()에서 done 행에는 has-rc를 붙이지 않지만, 혹시 붙어 있어도 회색이 이긴다 */
 .r.st-done.has-rc,.r.st-done.has-rc.odd,.r.st-done.has-rc.chk-on{ background:#e1e1e1ff; }
 .r.st-done.jogun-done.has-rc,.r.st-done.jogun-done.has-rc.odd,.r.st-done.jogun-done.has-rc.chk-on{ background:#E3E1E0FF; }
+
+/* ---- 기초연금조사결과 (계산기 탭 디자인 공유: cx-*) ---- */
+.cx-in.pr-sel{appearance:auto;-webkit-appearance:auto;padding-right:8px;cursor:pointer}
+.cx-in.pr-bad{border-color:var(--red);background:var(--red-bg)}
+.pr-filebox{max-width:360px}
+.pr-filebox b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-drop{position:relative;display:flex;align-items:center;gap:12px;border:1.5px dashed #c5d0dc;border-radius:14px;padding:14px 16px;background:#f8fafc;cursor:pointer;transition:border-color .12s,background .12s}
+.pr-drop:hover,.pr-drop.over{border-color:var(--c);background:var(--cbg)}
+.pr-drop:focus-within{border-color:var(--c);box-shadow:0 0 0 4px var(--cring)}
+.pr-drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pr-drop b{display:block;font-size:14px;color:var(--ink)}
+.pr-drop small{display:block;margin-top:2px;color:var(--sub);font-size:12.5px}
+.pr-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pr-btn{height:38px;padding:0 16px;border-radius:11px;border:1px solid #d7dee8;background:#fff;font-weight:700;font-size:13px;color:var(--ink)}
+.pr-btn:hover{background:#f1f5f9}
+.pr-btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.pr-btn.pri:hover{filter:brightness(.93);background:var(--c)}
+.pr-btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.pr-btn.done{background:var(--ok);border-color:var(--ok)}
+.pr-stdbar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px dashed #e2e8f0}
+.pr-yadd{display:flex;align-items:center;gap:8px;flex:1;min-width:240px}
+.pr-yadd .cx-fl{flex:none}
+.pr-yadd .cx-in{width:120px;height:38px}
+.pr-dirty{font-size:12.5px;font-weight:700;color:#a45f00;background:var(--orange-bg);border-radius:8px;padding:4px 10px}
+.pr-dirty[hidden]{display:none}
+.cx-rv.pr-ok{color:var(--ok)}
+.cx-rv.pr-no{color:var(--red)}
+.cx-res.pr-final.ok{--c:var(--ok);background:var(--ok-bg)}
+.cx-res.pr-final.no{--c:var(--red);background:var(--red-bg)}
+.pr-wrap{margin-top:14px}
+.pr-wrap.detail{max-height:420px}
+table.agg td.pr-txt,table.agg th.pr-txt{text-align:left;white-space:normal}
+table.agg td.pr-note{text-align:left;white-space:normal;color:var(--sub);font-size:12.5px}
+table.agg td.neg{color:#b91c1c}
+table.agg tr.pr-sub td{background:#f1f5f9;font-weight:800}
+table.agg tr.pr-final td{background:#e3eef7;font-weight:800;border-top:2px solid #cbd5e1}
+table.agg tr.pr-warn td{background:var(--orange-bg)}
+table.agg tr.pr-excl td{color:#98a2af}
+table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
+.pr-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent-d)}
+.pr-tag.ex{background:#edf1f5;color:var(--sub)}
+.pr-tag.un{background:var(--orange-bg);color:#a45f00}
+.pr-toggle{margin-top:12px;border:0;background:transparent;color:var(--c);font-weight:800;font-size:13px;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+.pr-toggle:disabled{opacity:.45;cursor:not-allowed}
+.pr-toggle .car{display:inline-block;transition:transform .15s}
+.pr-toggle[aria-expanded="true"] .car{transform:rotate(90deg)}
+.pr-formula{margin-top:10px;border:1px solid #edf1f6;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.75;color:#4b5a6b;background:#f8fafc}
+.pr-formula b{color:var(--ink)}
+.pr-report{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.7 ui-monospace,Consolas,"Malgun Gothic",monospace;background:var(--cbg);border-radius:14px;padding:16px 18px;min-height:220px;color:var(--ink)}
+.pr-report.empty{color:#8a97a6;font-family:inherit}
+.cx-msg .ok{color:var(--ok)}
+.cx-msg .info{color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.pr-toggle .car,.pr-drop{transition:none}}
 </style>
 </head>
 <body>
@@ -395,6 +450,7 @@ h2:first-child{margin-top:0}
   <button class="tab" data-p="change">급여변동<small id="cnt-change"></small></button>
   <button class="tab" data-p="agg">월별집계</button>
   <button class="tab" data-p="calc">계산기</button>
+  <button class="tab" data-p="pr">기초연금조사결과</button>
   <button class="tab" data-p="set">설정</button>
 </div>
 
@@ -628,6 +684,132 @@ h2:first-child{margin-top:0}
           <p><b>개월·일</b> · 시작일과 같은 날짜가 되는 달력 기준으로 개월 수를 먼저 계산하고 남은 일수를 일로 표시합니다. 해당 일이 없는 달은 그 달의 말일로 봅니다.</p>
           <p><b>나이</b> · 생일은 생년월일에 N년을 더한 같은 월·일입니다. 2월 29일생은 평년에 2월 28일로 계산합니다. 생일 전날·월말·다음 달 1일은 참고용이므로 해당 사업의 법령·지침 기준에 맞는 값을 사용하세요.</p>
           <p><b>요일</b> · 주말과 공휴일은 반영하지 않고 요일만 표시합니다. 5-2에서 회차 기간이 겹치면 경고가 표시되며 겹친 일수는 중복 합산됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-pr">
+    <div class="scroll cx-scroll">
+      <div class="cx-dash">
+        <div class="cx-toolbar">
+          <div>
+            <h2 class="cx-title">기초연금 조사결과</h2>
+            <p class="cx-sub">소득재산상세내역 엑셀을 불러오면 소득인정액을 계산하고 조사결과서를 만듭니다. 불러온 파일과 입력값은 저장되지 않으며 신청대장 데이터에 영향을 주지 않습니다.</p>
+          </div>
+          <div class="cx-today pr-filebox">불러온 파일<b id="prFileName">없음</b></div>
+        </div>
+
+        <div class="cx-grid">
+          <!-- 1. 기준금액 설정 -->
+          <section class="cx-card" id="prCardSet">
+            <div class="cx-head">
+              <span class="cx-ico"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+              <div class="cx-grow"><h3>기준금액 설정</h3><p>연도를 추가하거나 금액을 고친 뒤 [저장]을 누르면 신청대장 파일의 설정 시트에 함께 저장됩니다.</p></div>
+              <button type="button" class="cx-reset" id="prSetReset" title="저장하지 않은 변경을 버리고 마지막 저장값으로 되돌립니다">되돌리기</button>
+            </div>
+            <div class="cx-form">
+              <div class="cx-f"><label for="prYear">기준연도</label>
+                <div class="cx-dt"><select id="prYear" class="cx-in pr-sel"></select><button type="button" class="cx-chip" id="prYearDel" title="선택한 연도를 목록에서 뺍니다">삭제</button></div></div>
+              <div class="cx-f"><label for="prRate">소득환산율 (연, %)</label><input type="number" id="prRate" class="cx-in" min="0" step="0.1" inputmode="decimal"></div>
+              <div class="cx-f"><label for="prDeductGeneral">일반재산 기본공제액 (원)</label><input type="number" id="prDeductGeneral" class="cx-in" min="0" step="1" inputmode="numeric"></div>
+              <div class="cx-f"><label for="prDeductFinancial">금융재산 기본공제액 (원)</label><input type="number" id="prDeductFinancial" class="cx-in" min="0" step="1" inputmode="numeric"></div>
+              <div class="cx-f"><label for="prThSingle">단독가구 선정기준액 (원)</label><input type="number" id="prThSingle" class="cx-in" min="0" step="1" inputmode="numeric"></div>
+              <div class="cx-f"><label for="prThCouple">부부가구 선정기준액 (원)</label><input type="number" id="prThCouple" class="cx-in" min="0" step="1" inputmode="numeric"></div>
+            </div>
+            <div class="pr-stdbar">
+              <div class="pr-yadd">
+                <label for="prYearNew" class="cx-fl">연도 추가</label>
+                <input type="number" id="prYearNew" class="cx-in" min="2000" max="2100" step="1" inputmode="numeric" placeholder="예: 2027">
+                <button type="button" class="pr-btn" id="prYearAdd">추가</button>
+              </div>
+              <span class="pr-dirty" id="prStdDirty" hidden>저장 안 됨</span>
+              <button type="button" class="pr-btn pri" id="prStdSave">저장</button>
+            </div>
+            <div class="cx-msg" id="prStdMsg"></div>
+            <div class="cx-msg" id="prSetMsg"></div>
+          </section>
+
+          <!-- 2. 엑셀 업로드 및 가구정보 -->
+          <section class="cx-card c-green" id="prCardFile">
+            <div class="cx-head">
+              <span class="cx-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg></span>
+              <div class="cx-grow"><h3>엑셀 업로드 및 가구정보</h3><p>소득재산상세내역.xlsx · 첫 시트 A~D열 (항목명 · 자산명 · 금액 · 세부내역)</p></div>
+              <button type="button" class="cx-reset" id="prClear">초기화</button>
+            </div>
+            <div class="cx-form">
+              <div class="cx-f full">
+                <label class="pr-drop" id="prDrop" for="prFile">
+                  <input type="file" id="prFile" accept=".xlsx,.xls,.xlsm">
+                  <span class="cx-ico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+                  <span><b>파일 선택 또는 여기로 끌어다 놓기</b><small>열기 암호가 걸린 파일은 암호를 입력해 엽니다. 암호는 저장하지 않습니다.</small></span>
+                </label>
+              </div>
+              <div class="cx-f full"><label for="prHousehold">가구유형</label>
+                <select id="prHousehold" class="cx-in pr-sel">
+                  <option value="단독(이혼)">단독(이혼)</option>
+                  <option value="단독(사별)">단독(사별)</option>
+                  <option value="단독(미혼)">단독(미혼)</option>
+                  <option value="단독(사실이혼)">단독(사실이혼)</option>
+                  <option value="부부가구(1인신청)">부부가구(1인신청)</option>
+                  <option value="부부가구(2인신청)">부부가구(2인신청)</option>
+                  <option value="부부가구(1인-&gt;2인)">부부가구(1인-&gt;2인)</option>
+                </select></div>
+              <div class="cx-f full"><span class="cx-fl">거주유형</span>
+                <div class="cx-seg" role="radiogroup" aria-label="거주유형">
+                  <label><input type="radio" name="prRes" value="자가" checked><span>자가</span></label>
+                  <label><input type="radio" name="prRes" value="전세"><span>전세</span></label>
+                  <label><input type="radio" name="prRes" value="월세"><span>월세</span></label>
+                  <label><input type="radio" name="prRes" value="사용대차"><span>사용대차</span></label>
+                </div></div>
+            </div>
+            <div class="pr-acts"><button type="button" class="pr-btn pri" id="prCalc" disabled>다시 계산</button></div>
+            <div class="cx-msg" id="prFileMsg"></div>
+          </section>
+
+          <!-- 3. 계산 결과 -->
+          <section class="cx-card c-violet wide" id="prCardSum">
+            <div class="cx-head">
+              <span class="cx-ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M10 10v10"/></svg></span>
+              <div class="cx-grow"><h3>항목별 요약</h3><p>소득평가액 · 재산의 소득환산액 · 소득인정액</p></div>
+            </div>
+            <div class="cx-resbox two pr-two">
+              <div class="cx-res"><div class="cx-rl">소득인정액</div><div class="cx-rv empty" id="prRFin">—</div><div class="cx-rs" id="prRFinS"></div></div>
+              <div class="cx-res"><div class="cx-rl">조사결과</div><div class="cx-rv empty" id="prRVer">—</div><div class="cx-rs" id="prRVerS"></div></div>
+            </div>
+            <div class="agg-wrap pr-wrap">
+              <table class="agg">
+                <thead><tr><th>구분</th><th>금액(원)</th><th class="pr-txt">비고</th></tr></thead>
+                <tbody id="prSumBody"><tr><td colspan="3" class="empty">엑셀 파일을 불러오면 결과가 표시됩니다.</td></tr></tbody>
+              </table>
+            </div>
+            <button type="button" class="pr-toggle" id="prToggle" aria-expanded="false" aria-controls="prDetail" disabled><span class="car">▶</span>세부 계산과정 보기</button>
+            <div id="prDetail" hidden>
+              <div class="agg-wrap pr-wrap detail">
+                <table class="agg">
+                  <thead><tr><th>항목명</th><th>자산명</th><th>금액</th><th class="pr-txt">세부내역</th><th>분류</th></tr></thead>
+                  <tbody id="prRawBody"></tbody>
+                </table>
+              </div>
+              <div class="pr-formula" id="prFormula"></div>
+            </div>
+          </section>
+
+          <!-- 4. 조사결과서 -->
+          <section class="cx-card c-amber wide" id="prCardReport">
+            <div class="cx-head">
+              <span class="cx-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
+              <div class="cx-grow"><h3>조사결과서</h3><p>복사해서 시스템 조사결과란에 붙여 넣으세요.</p></div>
+              <button type="button" class="pr-btn pri" id="prCopy" disabled>결과 복사하기</button>
+            </div>
+            <pre class="pr-report empty" id="prReport">엑셀 파일을 불러오면 조사결과서가 자동으로 만들어집니다.</pre>
+          </section>
+        </div>
+
+        <div class="cx-notes">
+          <p><b>분류 기준</b> · B열(자산명)을 먼저 보고, 없으면 A열(항목명)으로 분류합니다. 자산명이 비어 있고 항목명이 "합계"로 끝나는 소계행은 이중 계산을 막기 위해 제외합니다. 고급자동차·회원권은 100% 소득인정액에 더합니다.</p>
+          <p><b>환산식</b> · 일반재산·금융재산 환산액은 (재산 − 공제) × 소득환산율 ÷ 12이며, 공제 후 음수이면 0원입니다. 재산의 소득환산액은 (일반 + 금융 − 부채환산액)이 음수이면 0원으로 본 뒤 고급자동차·회원권을 더합니다. 원 단위 미만은 반올림합니다.</p>
+          <p><b>기준금액</b> · 연도별 기본값은 참고용입니다. 기본공제액은 지역(대도시·중소도시·농어촌)에 따라 다르므로, 해당 연도 지침과 맞는지 확인한 뒤 사용하세요.</p>
         </div>
       </div>
     </div>
@@ -904,7 +1086,25 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 
 /* ---------- 상태 ---------- */
-let settings={dongs:DEFAULT_DONGS.slice(),benefits:DEFAULT_BEN.slice(),benefitsJ:DEFAULT_BEN_J.slice(),benefitsSave:DEFAULT_BEN_SAVE.slice(),holidays:parseHolText(DEFAULT_HOL).list,left:'근무일'};
+/* 기초연금조사결과 탭: 연도별 기준금액 기본값 (지침 확인 후 수정 — 설정 시트 '기초연금기준' 행으로 저장) */
+const PEN_STD_DEFAULT={
+  '2024':{deductGeneral:85000000,deductFinancial:20000000,rate:4,single:2130000,couple:3408000},
+  '2025':{deductGeneral:85000000,deductFinancial:20000000,rate:4,single:2470000,couple:3952000},
+  '2026':{deductGeneral:85000000,deductFinancial:20000000,rate:4,single:2470000,couple:3952000}
+};
+const PEN_STD_KEYS=[['deductGeneral','일반재산공제'],['deductFinancial','금융재산공제'],['rate','소득환산율'],['single','단독'],['couple','부부']];
+const clonePenStd=o=>JSON.parse(JSON.stringify(o));
+function penStdText(v){ return PEN_STD_KEYS.map(([k,l])=>l+'='+v[k]).join('; '); }
+function parsePenStd(text){
+  const v={};
+  for(const part of String(text||'').split(';')){
+    const m=part.split('='); if(m.length!==2) continue;
+    const ent=PEN_STD_KEYS.find(([,l])=>l===m[0].trim()); if(!ent) continue;
+    const n=Number(m[1].replace(/[,\s]/g,'')); if(m[1].trim()!==''&&isFinite(n)&&n>=0) v[ent[0]]=n;
+  }
+  return PEN_STD_KEYS.every(([k])=>k in v)&&v.rate<=100?v:null;   // 항목이 빠지거나 잘못된 행은 버림
+}
+let settings={penStd:clonePenStd(PEN_STD_DEFAULT),dongs:DEFAULT_DONGS.slice(),benefits:DEFAULT_BEN.slice(),benefitsJ:DEFAULT_BEN_J.slice(),benefitsSave:DEFAULT_BEN_SAVE.slice(),holidays:parseHolText(DEFAULT_HOL).list,left:'근무일'};
 const data={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
 const view={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
 const filt={gicho:{q:'',dong:'',st:'',ben:''},pension:{q:'',dong:'',st:'',ben:''},juga:{q:'',dong:'',st:'',ben:''},save:{q:'',dong:'',st:'',ben:''},jogun:{q:'',dong:'',st:'',ben:''},change:{q:'',dong:'',st:'',ben:''}};
@@ -1713,6 +1913,7 @@ function showPane(p){
   $('pane-agg').classList.toggle('on',p==='agg');
   $('pane-set').classList.toggle('on',p==='set');
   $('pane-calc').classList.toggle('on',p==='calc');
+  $('pane-pr').classList.toggle('on',p==='pr');
   if(isGrid){
     curSheet=p; syncFilterUi(); rebuildAll(true);
     if(scrollPos[p]==null){            // 처음 여는 시트: 마지막(입력 대기) 행으로
@@ -1724,6 +1925,7 @@ function showPane(p){
   } else if(p==='agg') renderAgg();
   else if(p==='set') fillSettings();
   else if(p==='calc') CX.refresh();
+  else if(p==='pr') PR.refresh();
 }
 
 /* ---------- 월별집계 ---------- */
@@ -2087,6 +2289,7 @@ function getAoas(){
   settings.benefitsJ.forEach(b=>sa.push(['주거복지보장',b,'']));
   settings.benefitsSave.forEach(b=>sa.push(['자산형성보장',b,'']));
   sa.push(['옵션','남은일수기준',settings.left]);
+  Object.keys(settings.penStd).sort().forEach(y=>sa.push(['기초연금기준',y,penStdText(settings.penStd[y])]));
   out.set=sa;
   return out;
 }
@@ -3042,10 +3245,11 @@ function loadWorkbook(wb){
     }
     data[sh]=out; ensureTrailing(sh);
   }
+  settings.penStd=clonePenStd(PEN_STD_DEFAULT);
   const ss=wb.Sheets[SET_SHEET];
   if(ss){
     const aoa=XLSX.utils.sheet_to_json(ss,{header:1,defval:''});
-    const hol=[],dongs=[],bens=[],bensJ=[],bensSave=[]; let left=settings.left;
+    const hol=[],dongs=[],bens=[],bensJ=[],bensSave=[], pstd={}; let left=settings.left;
     for(let i=1;i<aoa.length;i++){
       const g=String(aoa[i][0]==null?'':aoa[i][0]).trim(), vraw=aoa[i][1];
       const v=String(vraw==null?'':vraw).trim(), n=String(aoa[i][2]==null?'':aoa[i][2]).trim();
@@ -3055,7 +3259,9 @@ function loadWorkbook(wb){
       else if(g==='주거복지보장'&&v) bensJ.push(v);
       else if(g==='자산형성보장'&&v) bensSave.push(v);
       else if(g==='옵션'&&v==='남은일수기준'&&(n==='근무일'||n==='달력일')) left=n;
+      else if(g==='기초연금기준'&&/^\d{4}$/.test(v)){ const p=parsePenStd(n); if(p) pstd[v]=p; }
     }
+    settings.penStd=Object.keys(pstd).length?pstd:clonePenStd(PEN_STD_DEFAULT);
     if(hol.length) settings.holidays=hol.sort((a,b)=>a.d<b.d?-1:1);
     if(dongs.length) settings.dongs=dongs;
     if(bens.length) settings.benefits=bens;
@@ -3078,7 +3284,7 @@ function startApp(){
   $('fileName').textContent=(S.name||'파일 연결 없음')+(S.crypt?' (암호 사용)':'');
   curSheet='gicho'; curPane='gicho';
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p==='gicho'));
-  $('pane-grid').classList.add('on'); $('pane-agg').classList.remove('on'); $('pane-set').classList.remove('on'); $('pane-calc').classList.remove('on');
+  $('pane-grid').classList.add('on'); $('pane-agg').classList.remove('on'); $('pane-set').classList.remove('on'); $('pane-calc').classList.remove('on'); $('pane-pr').classList.remove('on');
   for(const k in scrollPos) scrollPos[k]=null;
   fillDatalists(); syncFilterUi(); rebuildAll(false);
   $('aY').innerHTML=''; $('aY').dataset.stale='';
@@ -3336,6 +3542,399 @@ const CX=(()=>{
   });
   refresh();
   return {refresh};
+})();
+
+/* ---------- 기초연금조사결과 탭 ---------- */
+const PR=(()=>{
+  const q=id=>document.getElementById(id);
+  const EMPTY='—';
+  const FIELDS=[
+    ['prDeductGeneral','일반재산 기본공제액','deductGeneral'],
+    ['prDeductFinancial','금융재산 기본공제액','deductFinancial'],
+    ['prRate','소득환산율','rate'],
+    ['prThSingle','단독가구 선정기준액','single'],
+    ['prThCouple','부부가구 선정기준액','couple']
+  ];
+  const CAT_LABEL={
+    earnedIncome:'근로소득',businessIncome:'사업소득',propertyIncome:'재산소득',otherIncome:'기타소득',
+    agencyIncome:'보장기관확인소득',incomeDeduction:'소득공제',
+    generalProperty:'일반재산',financialProperty:'금융재산',
+    generalDecrease:'일반재산공제',financialDecrease:'금융재산공제금액',
+    debt:'부채',luxuryCar:'고급자동차',membership:'회원권',unclassified:'미분류'
+  };
+  const INCOME_CATS=['earnedIncome','businessIncome','propertyIncome','otherIncome','agencyIncome','incomeDeduction'];
+  const MAX_SIZE=20*1024*1024;
+
+  let rawRows=[], badRows=[], fileName='', busy=false, last=null;
+
+  const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+  const won=n=>fmt(n)+'원';
+  const roundWon=n=>Math.round(n+1e-6);           // 부동소수점 오차 보정
+  const cellText=v=>v==null?'':String(v).trim();
+  /* 금액 칸: 숫자 그대로, 문자열이면 쉼표·공백·"원" 제거 후 변환. 빈칸 → 0, 해석 불가 → NaN */
+  const toAmount=v=>{
+    if(v==null) return 0;
+    if(typeof v==='number') return isFinite(v)?v:NaN;
+    const s=String(v).replace(/[,\s원]/g,'');
+    if(s===''||s==='-') return 0;
+    const n=Number(s); return isFinite(n)?n:NaN;
+  };
+  function msg(id,kind,text){ const el=q(id); el.innerHTML=text?'<span class="'+kind+'">'+esc(text)+'</span>':''; }
+
+  /* ---------- 기준금액 ---------- */
+  /* draft: 화면에서 고치는 중인 연도별 값. [저장]을 눌러야 settings.penStd(파일)에 반영된다 */
+  let draft=clonePenStd(settings.penStd), savedRef=settings.penStd;
+  const years=()=>Object.keys(draft).sort();
+  function pickYear(){
+    const ys=years(), cur=String(new Date().getFullYear());
+    if(ys.includes(cur)) return cur;
+    const past=ys.filter(y=>y<cur); return past.length?past[past.length-1]:ys[ys.length-1];
+  }
+  function fillYears(sel){
+    const ys=years(), el=q('prYear');
+    el.innerHTML=ys.map(y=>'<option value="'+y+'">'+y+'년</option>').join('');
+    el.value=ys.includes(sel)?sel:pickYear();
+    q('prYearDel').disabled=ys.length<=1;
+  }
+  function applyPreset(){
+    const p=draft[q('prYear').value]; if(!p) return;
+    for(const [id,,key] of FIELDS){ q(id).value=p[key]==null?'':p[key]; q(id).classList.remove('pr-bad'); }
+  }
+  /* 입력칸 → draft (빈칸·숫자 아님은 null로 두고 저장할 때 막는다) */
+  function syncDraft(){
+    const p=draft[q('prYear').value]; if(!p) return;
+    for(const [id,,key] of FIELDS){ const s=q(id).value.trim(), n=Number(s); p[key]=(s!==''&&isFinite(n))?n:null; }
+  }
+  function updateDirty(){ q('prStdDirty').hidden=JSON.stringify(draft)===JSON.stringify(settings.penStd); }
+  function stdMsg(kind,text){ msg('prStdMsg',kind,text); }
+  function badFields(p){
+    return FIELDS.filter(([,,key])=>{ const n=p[key]; return n==null||!isFinite(n)||n<0||(key==='rate'&&n>100); }).map(([,label])=>label);
+  }
+  function resetDraft(keepYear){
+    draft=clonePenStd(settings.penStd); savedRef=settings.penStd;
+    fillYears(keepYear); applyPreset(); updateDirty();
+  }
+  function addYear(){
+    const el=q('prYearNew'), s=el.value.trim(), y=Number(s);
+    if(!/^\d{4}$/.test(s)||y<2000||y>2100){ stdMsg('err','추가할 연도를 2000~2100 사이의 네 자리 숫자로 입력해 주세요.'); el.focus(); return; }
+    if(draft[s]){ stdMsg('err',s+'년은 이미 목록에 있습니다.'); fillYears(s); applyPreset(); run(); return; }
+    syncDraft();
+    const base=q('prYear').value;
+    draft[s]=Object.assign({},draft[base]);         // 지금 보고 있는 연도 값을 복사해서 시작
+    el.value=''; fillYears(s); applyPreset(); updateDirty(); run();
+    stdMsg('info',s+'년을 추가했습니다 ('+base+'년 값 복사). 금액을 고친 뒤 [저장]을 눌러 주세요.');
+    q('prDeductGeneral').focus();
+  }
+  function delYear(){
+    const y=q('prYear').value;
+    if(years().length<=1){ stdMsg('err','연도는 하나 이상 있어야 합니다.'); return; }
+    if(!confirm(y+'년 기준금액을 목록에서 삭제할까요?\n[저장]을 눌러야 파일에 반영되고, 그 전에는 [되돌리기]로 복구할 수 있습니다.')) return;
+    delete draft[y];
+    fillYears(); applyPreset(); updateDirty(); run();
+    stdMsg('info',y+'년을 삭제했습니다. [저장]을 눌러야 반영됩니다.');
+  }
+  function saveStd(){
+    syncDraft();
+    const errs=years().map(y=>{ const b=badFields(draft[y]); return b.length?y+'년: '+b.join(', '):''; }).filter(Boolean);
+    if(errs.length){
+      stdMsg('err','저장하지 못했습니다. '+errs.join(' / ')+' 값을 확인해 주세요 (0 이상의 숫자, 소득환산율은 100 이하).');
+      const y=errs[0].slice(0,4); if(y!==q('prYear').value){ fillYears(y); applyPreset(); readSettings(); }
+      return;
+    }
+    if(JSON.stringify(draft)===JSON.stringify(settings.penStd)){ stdMsg('info','바뀐 내용이 없습니다.'); return; }
+    const keep=q('prYear').value;
+    settings.penStd=clonePenStd(draft);
+    resetDraft(keep);
+    markDirty();                                       // 설정 탭과 같은 방식: 신청대장 파일(설정 시트)에 저장
+    stdMsg('ok','저장했습니다 ('+years().length+'개 연도). 신청대장 파일의 설정 시트에 함께 저장됩니다.');
+    toast('기준금액을 저장했습니다');
+  }
+  function readSettings(){
+    const v={}, bad=[];
+    for(const [id,label,key] of FIELDS){
+      const el=q(id), s=el.value.trim(), n=Number(s);
+      const ok=s!==''&&isFinite(n)&&n>=0&&(key!=='rate'||n<=100);
+      el.classList.toggle('pr-bad',!ok);
+      if(!ok) bad.push(label);
+      v[key]=ok?n:0;
+    }
+    return {...v, ratePct:v.rate, rate:v.rate/100, bad};
+  }
+
+  /* ---------- 분류 ---------- */
+  const isSubtotalRow=r=>!r.b&&/합계$/.test(r.a);
+  function classifyRow(r){
+    const a=r.a||'', b=r.b||'';
+    if(isSubtotalRow(r)) return null;                 // 소계행 제외
+    if(/고급\s*자동차/.test(b)||/고급\s*자동차/.test(a)) return 'luxuryCar';
+    if(/회원권/.test(b)||/회원권/.test(a)) return 'membership';
+    if(/근로소득/.test(a)) return 'earnedIncome';
+    if(/사업소득/.test(a)) return 'businessIncome';
+    if(/재산소득/.test(a)) return 'propertyIncome';
+    if(/기타소득/.test(a)) return 'otherIncome';
+    if(/보장기관확인소득/.test(a)) return 'agencyIncome';
+    if(/소득공제/.test(a)) return 'incomeDeduction';
+    if(/자연감소분/.test(b)) return (/금융/.test(a)||/금융/.test(b))?'financialDecrease':'generalDecrease';
+    if(/부채/.test(a)) return 'debt';
+    if(/일반재산/.test(a)) return 'generalProperty';
+    if(/금융재산/.test(a)&&/공제/.test(a)) return 'financialDecrease';
+    if(/금융재산/.test(a)) return 'financialProperty';
+    return 'unclassified';
+  }
+
+  /* ---------- 파일 ---------- */
+  function parseRows(json){
+    const rows=[], bad=[];
+    if(!json.length) return {rows,bad};
+    // 첫 행 C열이 숫자가 아니면 머리글로 보고 건너뜀
+    const first=json[0]||[];
+    const start=(typeof first[2]==='number')?0:1;
+    for(let i=start;i<json.length;i++){
+      const row=json[i]; if(!row||!row.length) continue;
+      const a=cellText(row[0]); if(!a) continue;
+      let amount=toAmount(row[2]);
+      if(Number.isNaN(amount)){ bad.push(i+1); amount=0; }
+      rows.push({a,b:cellText(row[1]),amount,detail:cellText(row[3]),line:i+1});
+    }
+    return {rows,bad};
+  }
+  async function readBytes(file){
+    let buf=new Uint8Array(await file.arrayBuffer());
+    if(!isCfb(buf)) return buf;
+    let enc=false;
+    try{ enc=(cfbRead(buf).children||[]).some(c=>c.name==='EncryptedPackage'); }catch(_){ enc=false; }
+    if(!enc) return buf;                              // 예전 .xls 형식 → SheetJS가 직접 읽음
+    let m='';
+    for(;;){
+      const pw=await askPassword(file.name+' (조사결과 계산용 · 파일은 바뀌지 않습니다)',m);
+      if(pw===null) return null;
+      msg('prFileMsg','info','암호 확인 중…');
+      await new Promise(r=>setTimeout(r,40));
+      try{ return (await decryptPackage(buf,pw,null)).xlsx; }
+      catch(err){
+        if(err instanceof CryptoError&&err.wrong){ m='암호가 맞지 않습니다. 다시 입력해 주세요.'; continue; }
+        throw err;
+      }
+    }
+  }
+  async function loadFile(file){
+    if(!file||busy) return;
+    if(!/\.(xlsx|xlsm|xls)$/i.test(file.name)){ msg('prFileMsg','err','엑셀 파일(.xlsx, .xls)만 불러올 수 있습니다.'); return; }
+    if(file.size>MAX_SIZE){ msg('prFileMsg','err','파일이 너무 큽니다 (20MB 이하만 불러올 수 있습니다).'); return; }
+    busy=true; q('prDrop').setAttribute('aria-busy','true');
+    msg('prFileMsg','info','파일을 읽는 중…');
+    try{
+      const bytes=await readBytes(file);
+      if(bytes===null){ msg('prFileMsg','warn','암호 입력이 취소되어 파일을 불러오지 않았습니다.'); return; }
+      let wb;
+      try{ wb=XLSX.read(bytes,{type:'array'}); }
+      catch(_){ throw new Error('엑셀 파일을 읽을 수 없습니다. 파일이 손상되지 않았는지 확인해 주세요.'); }
+      const ws=wb.SheetNames.length?wb.Sheets[wb.SheetNames[0]]:null;
+      if(!ws) throw new Error('시트가 없는 파일입니다.');
+      const {rows,bad}=parseRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}));
+      if(!rows.length) throw new Error('읽을 수 있는 행이 없습니다. 첫 시트의 A~D열 형식을 확인해 주세요.');
+      rawRows=rows; badRows=bad; fileName=file.name;
+      q('prFileName').textContent=fileName; q('prFileName').title=fileName;
+      q('prCalc').disabled=false; q('prToggle').disabled=false;
+      run();
+    }catch(err){
+      console.error(err);
+      msg('prFileMsg','err','파일을 읽는 중 오류가 발생했습니다: '+(err&&err.message||err));
+    }finally{
+      busy=false; q('prDrop').removeAttribute('aria-busy'); q('prFile').value='';
+    }
+  }
+  function fileStatus(c){
+    const parts=['불러옴: '+fileName+' ('+rawRows.length.toLocaleString('ko-KR')+'개 행)'];
+    if(badRows.length) return msg('prFileMsg','warn',parts[0]+' · 금액을 읽지 못해 0원으로 본 행: '+badRows.slice(0,10).join(', ')+'행'+(badRows.length>10?' 외 '+(badRows.length-10)+'건':''));
+    if(c&&c.buckets.unclassified) return msg('prFileMsg','warn',parts[0]+' · 분류되지 않은 금액 '+won(c.buckets.unclassified)+'이 있습니다. 세부 계산과정을 확인하세요.');
+    msg('prFileMsg','ok',parts[0]);
+  }
+
+  /* ---------- 계산 ---------- */
+  function calculate(rows,set,householdType,residenceType){
+    const buckets={earnedIncome:0,businessIncome:0,propertyIncome:0,otherIncome:0,agencyIncome:0,incomeDeduction:0,
+      generalProperty:0,financialProperty:0,generalDecrease:0,financialDecrease:0,debt:0,luxuryCar:0,membership:0,unclassified:0};
+    const classifiedRows=rows.map(r=>{ const cat=classifyRow(r); if(cat) buckets[cat]+=r.amount; return {...r,cat}; });
+    const incomeTotal=buckets.earnedIncome+buckets.businessIncome+buckets.propertyIncome+buckets.otherIncome+buckets.agencyIncome;
+    const incomeEvaluated=incomeTotal-buckets.incomeDeduction;
+    const generalBase=buckets.generalProperty-buckets.generalDecrease-set.deductGeneral;
+    const generalConverted=roundWon(Math.max(generalBase,0)*set.rate/12);
+    const financialBase=buckets.financialProperty-buckets.financialDecrease-set.deductFinancial;
+    const financialConverted=roundWon(Math.max(financialBase,0)*set.rate/12);
+    const debtConverted=roundWon(Math.max(buckets.debt,0)*set.rate/12);
+    const luxurySum=buckets.luxuryCar+buckets.membership;
+    const propertyConverted=Math.max(generalConverted+financialConverted-debtConverted,0)+luxurySum;
+    const finalIncome=incomeEvaluated+propertyConverted;
+    const isCouple=householdType.indexOf('부부')===0;
+    const threshold=isCouple?set.couple:set.single;
+    return {buckets,incomeTotal,incomeEvaluated,generalBase,financialBase,generalConverted,financialConverted,debtConverted,
+      luxurySum,propertyConverted,finalIncome,isCouple,threshold,isEligible:finalIncome<=threshold,
+      householdType,residenceType,classifiedRows,set};
+  }
+  function run(){
+    if(!rawRows.length) return;
+    const set=readSettings();
+    if(set.bad.length){
+      msg('prSetMsg','err',set.bad.join(', ')+' 값을 확인해 주세요 (0 이상의 숫자'+(set.bad.includes('소득환산율')?', 소득환산율은 100 이하':'')+').');
+      clearResult('기준금액을 바르게 입력하면 결과가 표시됩니다.');
+      return;
+    }
+    msg('prSetMsg','','');
+    const resEl=document.querySelector('input[name="prRes"]:checked');
+    last=calculate(rawRows,set,q('prHousehold').value,resEl?resEl.value:'자가');
+    renderCards(last); renderSummary(last); renderDetail(last); renderReport(last); fileStatus(last);
+    q('prCopy').disabled=false;
+  }
+
+  /* ---------- 표시 ---------- */
+  function setRv(id,v){ const el=q(id); el.classList.toggle('empty',v==null); el.innerHTML=v==null?EMPTY:v; }
+  function clearResult(text){
+    last=null;
+    ['prRFin','prRVer'].forEach(id=>setRv(id,null));
+    ['prRFinS','prRVerS'].forEach(id=>{ q(id).innerHTML=''; });
+    q('prRVer').classList.remove('pr-ok','pr-no');
+    q('prSumBody').innerHTML='<tr><td colspan="3" class="empty">'+esc(text)+'</td></tr>';
+    q('prRawBody').innerHTML=''; q('prFormula').innerHTML='';
+    const rp=q('prReport'); rp.textContent=text.replace('결과가','조사결과서가'); rp.classList.add('empty');
+    q('prCopy').disabled=true;
+  }
+  function renderCards(c){
+    // 왼쪽: 소득인정액 = 소득평가액 + 재산의 소득환산액
+    setRv('prRFin',esc(fmt(c.finalIncome))+'<span class="wd">원</span>');
+    q('prRFinS').innerHTML='소득평가액 <b>'+fmt(c.incomeEvaluated)+'</b> + 재산의 소득환산액 <b>'+fmt(c.propertyConverted)+'</b>';
+    // 오른쪽: 적합/부적합 판정과 요청 구분
+    const ok=c.isEligible, ver=q('prRVer');
+    setRv('prRVer',ok?'적합':'부적합');
+    ver.classList.toggle('pr-ok',ok); ver.classList.toggle('pr-no',!ok);
+    q('prRVerS').innerHTML=(c.isCouple?'부부가구':'단독가구')+' 선정기준액 <b>'+fmt(c.threshold)+'원</b> → <b>'+(ok?'책정':'제외')+'</b> 요청';
+  }
+  function renderSummary(c){
+    const b=c.buckets, s=c.set, r=s.ratePct;
+    const rows=[
+      ['근로소득',b.earnedIncome,''],['사업소득',b.businessIncome,''],['재산소득',b.propertyIncome,''],
+      ['기타소득',b.otherIncome,''],['보장기관확인소득',b.agencyIncome,''],
+      ['소득공제',-b.incomeDeduction,'(−) 공제'],
+      ['소득평가액 계',c.incomeEvaluated,'소계','pr-sub'],
+      ['일반재산',b.generalProperty,''],['일반재산공제',-b.generalDecrease,'(−) 공제'],['기본재산공제',-s.deductGeneral,'(−) 공제'],
+      ['일반재산환산액',c.generalConverted,'(일반재산 − 일반재산공제 − 기본재산공제) × '+r+'% ÷ 12'+(c.generalBase<0?' · 공제 후 음수 → 0원':'')],
+      ['금융재산',b.financialProperty,''],['금융재산공제금액',-b.financialDecrease,'(−) 공제'],['기본금융공제금액',-s.deductFinancial,'(−) 공제'],
+      ['금융재산환산액',c.financialConverted,'(금융재산 − 금융재산공제금액 − 기본금융공제금액) × '+r+'% ÷ 12'+(c.financialBase<0?' · 공제 후 음수 → 0원':'')],
+      ['부채',b.debt,''],['부채환산액',-c.debtConverted,'(−) 부채 × '+r+'% ÷ 12'],
+      ['고급자동차/회원권 (100%)',c.luxurySum,''],
+      ['재산의 소득환산액 계',c.propertyConverted,'소계','pr-sub'],
+      ['소득인정액',c.finalIncome,'최종','pr-final']
+    ];
+    if(b.unclassified) rows.push(['미분류 항목',b.unclassified,'분류되지 않은 금액입니다. 세부 계산과정을 확인하세요.','pr-warn']);
+    q('prSumBody').innerHTML=rows.map(([k,v,n,cls])=>
+      '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+esc(k)+'</td><td class="'+(v<0?'neg':v===0?'z':'')+'">'+fmt(v)+'</td><td class="pr-note">'+esc(n)+'</td></tr>').join('');
+  }
+  function renderDetail(c){
+    q('prRawBody').innerHTML=c.classifiedRows.map(r=>{
+      const ex=r.cat===null, un=r.cat==='unclassified';
+      const tag=ex?'<span class="pr-tag ex">소계행 제외</span>':'<span class="pr-tag'+(un?' un':'')+'">'+esc(CAT_LABEL[r.cat]||r.cat)+'</span>';
+      return '<tr class="'+(ex?'pr-excl':un?'pr-warn':'')+'"><td class="pr-txt">'+esc(r.a)+'</td><td class="pr-txt">'+esc(r.b)+'</td><td>'+fmt(r.amount)+'</td><td class="pr-txt">'+esc(r.detail)+'</td><td>'+tag+'</td></tr>';
+    }).join('');
+    const b=c.buckets, s=c.set, r=s.ratePct;
+    q('prFormula').innerHTML=[
+      '<b>소득평가액</b> = 근로('+fmt(b.earnedIncome)+') + 사업('+fmt(b.businessIncome)+') + 재산('+fmt(b.propertyIncome)+') + 기타('+fmt(b.otherIncome)+') + 보장기관확인('+fmt(b.agencyIncome)+') − 소득공제('+fmt(b.incomeDeduction)+') = <b>'+won(c.incomeEvaluated)+'</b>',
+      '<b>일반재산환산액</b> = ('+fmt(b.generalProperty)+' − '+fmt(b.generalDecrease)+' − '+fmt(s.deductGeneral)+') × '+r+'% ÷ 12 = <b>'+won(c.generalConverted)+'</b>'+(c.generalBase<0?' (공제 후 음수 → 0원)':''),
+      '<b>금융재산환산액</b> = ('+fmt(b.financialProperty)+' − '+fmt(b.financialDecrease)+' − '+fmt(s.deductFinancial)+') × '+r+'% ÷ 12 = <b>'+won(c.financialConverted)+'</b>'+(c.financialBase<0?' (공제 후 음수 → 0원)':''),
+      '<b>부채환산액</b> = '+fmt(b.debt)+' × '+r+'% ÷ 12 = <b>'+won(c.debtConverted)+'</b>',
+      '<b>고급자동차/회원권</b> = 100% 반영 = <b>'+won(c.luxurySum)+'</b>',
+      '<b>재산의 소득환산액</b> = max('+fmt(c.generalConverted)+' + '+fmt(c.financialConverted)+' − '+fmt(c.debtConverted)+', 0) + '+fmt(c.luxurySum)+' = <b>'+won(c.propertyConverted)+'</b>',
+      '<b>소득인정액</b> = '+fmt(c.incomeEvaluated)+' + '+fmt(c.propertyConverted)+' = <b>'+won(c.finalIncome)+'</b>'
+    ].map(x=>'<div>'+x+'</div>').join('');
+  }
+  function buildReport(c){
+    const fit=c.isEligible?'적합':'부적합', req=c.isEligible?'책정':'제외';
+    const thLabel=(c.isCouple?'부부가구기준':'단독가구기준')+'('+won(c.threshold)+')';
+    const b=c.buckets;
+    const incomeLines=c.classifiedRows.filter(r=>INCOME_CATS.includes(r.cat)&&r.amount!==0)
+      .map(r=>'- '+(r.b||r.a)+': '+won(r.amount)+(r.cat==='earnedIncome'?' (소득공제적용금액)':''));
+    const generalLines=c.classifiedRows.filter(r=>r.cat==='generalProperty'&&r.amount!==0)
+      .map(r=>'- '+(r.b||r.a)+': '+won(r.amount));
+    const dec=b.generalDecrease+b.financialDecrease;
+    const propLines=[...generalLines,
+      b.financialProperty!==0?'- 금융재산: '+won(b.financialProperty):null,
+      dec!==0?'- 자연감소분: '+won(dec):null,
+      b.debt!==0?'- 부채: '+won(b.debt)+' (부채환산액: '+won(c.debtConverted)+')':null,
+      c.luxurySum!==0?'- 고급자동차/회원권: '+won(c.luxurySum):null
+    ].filter(Boolean);
+    return [
+      '[ 기초연금 조사결과 : '+fit+' ]','',
+      '1. 가구유형','- '+c.householdType,'',
+      '2. 거주유형','- '+c.residenceType,'',
+      '3. 소득의 환산액',...incomeLines,'- 소득평가액 계: '+won(c.incomeEvaluated),'',
+      '4. 재산의 환산액',...propLines,'- 재산의 소득환산액 계: '+won(c.propertyConverted),'',
+      '5. 조사결과','- 소득인정액: '+won(c.finalIncome),'- '+thLabel+'에 '+fit+'하여 '+req+' 요청함.'
+    ].join('\n');
+  }
+  function renderReport(c){ const el=q('prReport'); el.textContent=buildReport(c); el.classList.remove('empty'); }
+
+  async function copyText(t){
+    try{ await navigator.clipboard.writeText(t); return true; }
+    catch(_){
+      const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      let ok=false; try{ ok=document.execCommand('copy'); }catch(__){ ok=false; }
+      ta.remove(); return ok;
+    }
+  }
+  function clearAll(){
+    rawRows=[]; badRows=[]; fileName='';
+    q('prFileName').textContent='없음'; q('prFileName').title='';
+    q('prCalc').disabled=true; q('prToggle').disabled=true;
+    q('prToggle').setAttribute('aria-expanded','false'); q('prDetail').hidden=true;
+    q('prHousehold').selectedIndex=0;
+    const r0=document.querySelector('input[name="prRes"][value="자가"]'); if(r0) r0.checked=true;
+    msg('prFileMsg','',''); clearResult('엑셀 파일을 불러오면 결과가 표시됩니다.');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  q('prYear').addEventListener('change',()=>{ applyPreset(); stdMsg('',''); run(); });
+  q('prSetReset').addEventListener('click',()=>{
+    if(q('prStdDirty').hidden){ stdMsg('info','저장하지 않은 변경이 없습니다.'); return; }
+    if(!confirm('저장하지 않은 변경(연도 추가·삭제, 금액 수정)을 모두 버릴까요?')) return;
+    resetDraft(q('prYear').value); msg('prSetMsg','',''); stdMsg('info','마지막 저장값으로 되돌렸습니다.'); run();
+  });
+  FIELDS.forEach(([id])=>q(id).addEventListener('input',()=>{ syncDraft(); updateDirty(); run(); }));
+  q('prYearAdd').addEventListener('click',addYear);
+  q('prYearNew').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addYear(); } });
+  q('prYearDel').addEventListener('click',delYear);
+  q('prStdSave').addEventListener('click',saveStd);
+  q('prHousehold').addEventListener('change',run);
+  document.querySelectorAll('input[name="prRes"]').forEach(el=>el.addEventListener('change',run));
+  q('prCalc').addEventListener('click',run);
+  q('prClear').addEventListener('click',clearAll);
+  q('prFile').addEventListener('change',e=>loadFile(e.target.files&&e.target.files[0]));
+  const drop=q('prDrop');
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','dragend'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('over')));
+  drop.addEventListener('drop',e=>{
+    e.preventDefault(); drop.classList.remove('over');
+    const fs=e.dataTransfer&&e.dataTransfer.files;
+    if(fs&&fs.length>1) toast('파일은 한 번에 하나만 불러올 수 있습니다. 첫 번째 파일을 사용합니다.');
+    loadFile(fs&&fs[0]);
+  });
+  q('prToggle').addEventListener('click',()=>{
+    const t=q('prToggle'), open=t.getAttribute('aria-expanded')!=='true';
+    t.setAttribute('aria-expanded',String(open)); q('prDetail').hidden=!open;
+    t.lastChild.textContent=open?'세부 계산과정 닫기':'세부 계산과정 보기';
+  });
+  q('prCopy').addEventListener('click',async()=>{
+    if(!last) return;
+    const btn=q('prCopy'), ok=await copyText(q('prReport').textContent);
+    if(!ok){ toast('복사하지 못했습니다. 결과서를 직접 선택해 복사해 주세요.'); return; }
+    btn.textContent='복사됨'; btn.classList.add('done');
+    clearTimeout(btn.t); btn.t=setTimeout(()=>{ btn.textContent='결과 복사하기'; btn.classList.remove('done'); },1500);
+  });
+
+  fillYears(); applyPreset(); updateDirty();
+  return {refresh(){
+    // 다른 신청대장 파일을 불러와 저장값이 바뀌었으면 그 파일의 기준금액으로 다시 채운다. 아니면 고치던 값을 그대로 유지
+    if(savedRef!==settings.penStd){ resetDraft(q('prYear').value); stdMsg('',''); run(); }
+  }, _test:{classifyRow,parseRows,calculate,buildReport,toAmount}};
 })();
 
 window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refreshVisible(); updateStats(); } });
