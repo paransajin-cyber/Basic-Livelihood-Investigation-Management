@@ -821,7 +821,7 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
               <button type="button" class="pr-btn pri" id="prCopy" disabled>결과 복사하기</button>
             </div>
             <div class="cx-f full pr-note-wrap"><label for="prNote">참고사항 <span class="pr-note-hint">· 직접 입력하면 조사결과서 6번에 같이 표시됩니다</span></label>
-              <textarea id="prNote" class="pr-note" rows="3" placeholder="예) 배우자 소득은 별도 확인 필요"></textarea></div>
+              <textarea id="prNote" class="pr-note" rows="3" placeholder="예) 기타(증여)재산 산정내역"></textarea></div>
             <pre class="pr-report empty" id="prReport">엑셀 파일을 불러오면 조사결과서가 자동으로 만들어집니다.</pre>
           </section>
         </div>
@@ -3986,7 +3986,7 @@ const PR=(()=>{
       '4. 재산의 환산액',...propLines,'- 재산의 소득환산액 계: '+won(c.propertyConverted),'',
       '5. 조사결과','- 소득인정액: '+won(c.finalIncome),'- '+thLabel+'에 '+fit+'하여 '+req+' 요청함.'
     ];
-    if(noteLines.length) lines.push('','6. 참고사항',...noteLines.map(l=>'- '+l));
+    if(noteLines.length) lines.push('','[ 참고사항 ]',...noteLines.map(l=>'- '+l));
     return lines.join('\n');
   }
   function renderReport(c){ const el=q('prReport'); el.textContent=buildReport(c); el.classList.remove('empty'); }
