@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.4 | 2026-12-07 | 팝업창 색상 및 테두리 지정  -->
+<!-- APP_VERSION: v1.7.5 | 2026-12-11 | 급여변동 처리날짜 머리글 클릭 정렬  -->
+<!-- HISTORY: v1.7.4 | 2026-12-07 | 팝업창 색상 및 테두리 지정  -->
 <!-- HISTORY: v1.7.3 | 2026-12-07 | 기초연금 조사결과 자동작성 추가 -->
 <!-- HISTORY: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
 <!-- HISTORY: v1.7.1 | 2026-12-05 | 자산형성 월별집계 자산형성으로 합산 -->
@@ -1122,9 +1123,9 @@ const data={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
 const view={gicho:[],pension:[],juga:[],save:[],jogun:[],change:[]};
 const filt={gicho:{q:'',dong:'',st:'',ben:''},pension:{q:'',dong:'',st:'',ben:''},juga:{q:'',dong:'',st:'',ben:''},save:{q:'',dong:'',st:'',ben:''},jogun:{q:'',dong:'',st:'',ben:''},change:{q:'',dong:'',st:'',ben:''}};
 let jogunSort='';   // 조건부수급자 유효일자 정렬: '' 입력 순서, 'valid-asc' 오름차순, 'valid-desc' 내림차순
-/* 기초수급·기초연금·주거복지 날짜 머리글(신청일·접수일·처리날짜) 클릭 정렬. 시트별 {k:열키, dir:1(오름)|-1(내림)}, null = 입력 순서 */
-const DATE_SORT_SH=['gicho','pension','juga','save'], DATE_SORT_COLS=['apply','recv','done'];
-const dateSort={gicho:null,pension:null,juga:null,save:null};
+/* 기초수급·기초연금·주거복지·급여변동 날짜 머리글 클릭 정렬. 시트별 {k:열키, dir:1(오름)|-1(내림)}, null = 입력 순서. 급여변동은 처리날짜(done)만 있다 */
+const DATE_SORT_SH=['gicho','pension','juga','save','change'], DATE_SORT_COLS=['apply','recv','done'];
+const dateSort={gicho:null,pension:null,juga:null,save:null,change:null};
 const scrollPos={gicho:null,pension:null,juga:null,save:null,jogun:null,change:null};   // null = 아직 열어 본 적 없는 시트 → 처음 열 때 마지막 레코드로 이동
 const dupMap={gicho:new Map(),pension:new Map(),juga:new Map(),save:new Map(),jogun:new Map(),change:new Map()};
 let extras=[];          // 불러온 파일에 있던 다른 시트(보존용)
@@ -1971,7 +1972,7 @@ hd.addEventListener('click',e=>{   // 머리글 클릭 정렬: 입력 순서 →
     syncFilterUi(); rebuildAll(false);
     return;
   }
-  if(!DATE_SORT_SH.includes(curSheet)) return;   // 기초수급·기초연금·주거복지 신청일·접수일·처리날짜
+  if(!DATE_SORT_SH.includes(curSheet)) return;   // 기초수급·기초연금·주거복지 신청일·접수일·처리날짜, 급여변동 처리날짜
   const k=h.dataset.sort; if(!DATE_SORT_COLS.includes(k)) return;
   const ds=dateSort[curSheet];
   dateSort[curSheet]=(!ds||ds.k!==k)?{k,dir:1}:ds.dir===1?{k,dir:-1}:null;
