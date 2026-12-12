@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.6 | 2026-12-11 | 기초연금조사결과 업로드 박스 진하게·참고사항 입력  -->
+<!-- APP_VERSION: v1.7.7 | 2026-12-12 | 오류·중복코드 정리: aTable4 중복 제거, CSS 깨짐 복구, renderRecv 죽은 코드 제거, copyText 공용화, 근로소득은 업로드 값 그대로 표시  -->
+<!-- HISTORY: v1.7.6 | 2026-12-11 | 기초연금조사결과 업로드 박스 진하게·참고사항 입력  -->
 <!-- HISTORY: v1.7.5 | 2026-12-11 | 급여변동 처리날짜 머리글 클릭 정렬  -->
 <!-- HISTORY: v1.7.4 | 2026-12-07 | 팝업창 색상 및 테두리 지정  -->
 <!-- HISTORY: v1.7.3 | 2026-12-07 | 기초연금 조사결과 자동작성 추가 -->
-<!-- HISTORY: v1.7.2 | 2026-12-05 | 자산형성 보장별 처리구분 -->
 
 <html lang="ko">
 <head>
@@ -73,7 +73,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .r{position:absolute;left:0;height:var(--rowh);display:flex;border-bottom:1px solid #c5ccd6;background:#fff}
 /* 처리기한이 달라지는 행의 위쪽에 구분선 표시 */
 .r.due-break{box-shadow:inset 0 1px 0 #64748b;}
-.r.odd{background:#FFFFFFFF}
+.r.odd{background:#fff}
 .r .rn{flex:none;width:48px;background:#eef2f6;border-right:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 7px;color:var(--sub);font-size:11.5px;z-index:2}
 .r .rn .x{border:0;background:none;color:#98a2af;padding:0 3px;font-size:13px;visibility:hidden;line-height:1}
 .r:hover .rn .x,.r:focus-within .rn .x{visibility:visible}
@@ -93,9 +93,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .ben-menu{position:fixed;z-index:30;min-width:280px;max-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);padding:8px}
 /* 하위 선택 팝업: 표 배경(흰색)과 구분되도록 색·테두리·그림자 */
 .ben-menu{background:#f5f8fc;border:1px solid #8fa9c2;border-top:3px solid var(--accent);border-radius:6px;box-shadow:0 8px 24px rgba(27,36,48,.22),0 2px 6px rgba(27,36,48,.12)}
-.ben-menu label{border-radius:4px}
 .ben-menu label:hover{background:var(--accent-bg)}
-.ben-menu .bulk{border-bottom-color:#c9d6e3}
 /* 목록 선택 칸(가구유형·처리구분·근로능력 등) 팝업 */
 .sel-menu{min-width:120px;max-height:260px;padding:4px}
 .sel-menu .so{display:block;width:100%;padding:6px 10px;border:0;border-radius:4px;background:transparent;font:inherit;color:var(--ink);text-align:left;white-space:nowrap;cursor:pointer}
@@ -106,7 +104,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .sel-menu .sn{padding:6px 10px;color:var(--sub);font-size:12px}
 .c input[data-list]{cursor:pointer}
 .c:focus-within input[data-list]{cursor:text}
-.ben-menu label{display:flex;align-items:center;gap:8px;padding:4px;cursor:pointer}
+.ben-menu label{display:flex;align-items:center;gap:8px;padding:4px;cursor:pointer;border-radius:4px}
 .ben-menu input{accent-color:var(--accent)}
 .ben-menu .bulk{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line2);color:var(--sub);font-size:12px}
 .ben-menu .opt{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -201,7 +199,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .agg-card-sub{margin:4px 0 0;color:var(--sub);font-size:12.5px}
 .agg-badge{flex:none;font-size:14px;font-weight:800;padding:5px 10px;border-radius:99px;background:#cadfff;color:#134562}
 .agg-badge.recv{background:#b4e6c2;color:#166534}
-.agg-badge.monthly{background:#.agg-wrap.monthly{max-height:440px};color:#4c3fb5}
+.agg-badge.monthly{background:#ddd6fe;color:#4c3fb5}
 .agg-wrap{overflow:auto;border:1px solid #e8edf3;border-radius:12px}
 .agg-wrap.monthly{max-height:none}
 .agg-chart-wrap{margin-top:14px;border:1px solid #e8edf3;border-radius:12px;padding:14px 16px 10px;background:#fff}
@@ -215,9 +213,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .agg-legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
 table.agg{border-collapse:collapse;width:100%;min-width:0;font-variant-numeric:tabular-nums}
 table.agg th,table.agg td{border:0;border-bottom:1px solid #eef2f6;padding:9px 10px;text-align:right;white-space:nowrap}
-table.agg th{background:#E8E8E8FF;font-weight:700;text-align:center;font-size:12.5px;color:#334155;position:sticky;top:0;z-index:1}
+table.agg th{background:#E8E8E8;font-weight:700;text-align:center;font-size:12.5px;color:#334155;position:sticky;top:0;z-index:1}
 table.agg th:first-child,table.agg td:first-child{text-align:left}
-table.agg tbody tr:hover td{background:#E9F4F4FF}
+table.agg tbody tr:hover td{background:#E9F4F4}
 table.agg tr.tot td{background:#f1f5f9;font-weight:800;border-top:2px solid #cbd5e1;border-bottom:0}
 table.agg tr.is-cur td{background:#e3eef7;font-weight:700}
 table.agg td.z{color:#cbd5e1}
@@ -552,7 +550,6 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
               <span class="agg-badge monthly">월별 추이</span>
             </div>
             <div class="agg-wrap monthly" id="aTable4"></div>
-			<div class="agg-wrap monthly" id="aTable4"></div>
             <div class="agg-chart-wrap">
 			  <div class="agg-chart-tools">
                 <button type="button" class="btn sm" id="btnMonthlyAll">전체 보기</button>
@@ -2172,15 +2169,6 @@ function renderRecv(y,m,d){
   // 추가: 선그래프 그리기
   drawMonthlyChart(names, monthlyByBenefit, monthlyTotals);
   return {n:tn,p:tp};
-  for(let mm=1;mm<=12;mm++){
-    const mp=aggregateRecv(y,mm,d);
-    let mTot=0;
-    h2+=`<tr class="${mm===m?'is-cur':''}"><td>${mm}월</td>`+names.map((n,i)=>{ const v=mp.has(n)?mp.get(n).n:0; yt[i]+=v; mTot+=v; return cell(v); }).join('')+cell(mTot)+'</tr>';
-    yTot+=mTot;
-  }
-  h2+='<tr class="tot"><td>연간</td>'+yt.map(cell).join('')+cell(yTot)+'</tr></table>';
-  $('aTable4').innerHTML=h2;
-  return {n:tn,p:tp};
 }
 let _monthlyChartData=null;
 let _monthlyVisible=null; // 지금 켜져 있는 보장 목록
@@ -3495,6 +3483,17 @@ $('sManual').onclick=()=>{
     }
   }
 })();
+/* ---------- 공용: 클립보드 복사 (CX·PR 공용, 중복 제거) ---------- */
+async function copyTextShared(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(_){
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(__){ ok=false; }
+    ta.remove(); return ok;
+  }
+}
+
 /* ---------- 계산기 탭 ---------- */
 const CX=(()=>{
   const DAY=864e5, WD='일월화수목금토', EMPTY='—';
@@ -3632,12 +3631,6 @@ const CX=(()=>{
     c1(); c2(); c3(); c4(); c5a(); c5b();
   }
 
-  async function copyText(t){
-    try{ await navigator.clipboard.writeText(t); return true; }
-    catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
-      let ok=false; try{ ok=document.execCommand('copy'); }catch(__){} ta.remove(); return ok; }
-  }
-
   const pane=q('pane-calc');
   pane.addEventListener('input',refresh);
   pane.addEventListener('change',refresh);
@@ -3649,7 +3642,7 @@ const CX=(()=>{
       refresh();
     } else if(b.dataset.copy){
       const el=q(b.dataset.copy); if(el.classList.contains('empty')) return;
-      const ok=await copyText(el.dataset.plain||el.textContent);
+      const ok=await copyTextShared(el.dataset.plain||el.textContent);
       const old=b.textContent; b.textContent=ok?'복사됨':'복사 실패'; b.classList.toggle('done',ok);
       setTimeout(()=>{ b.textContent=old; b.classList.remove('done'); },1200);
     }
@@ -3991,15 +3984,6 @@ const PR=(()=>{
   }
   function renderReport(c){ const el=q('prReport'); el.textContent=buildReport(c); el.classList.remove('empty'); }
 
-  async function copyText(t){
-    try{ await navigator.clipboard.writeText(t); return true; }
-    catch(_){
-      const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;left:-999px;top:0;opacity:0';
-      document.body.appendChild(ta); ta.select();
-      let ok=false; try{ ok=document.execCommand('copy'); }catch(__){ ok=false; }
-      ta.remove(); return ok;
-    }
-  }
   function clearAll(){
     rawRows=[]; badRows=[]; fileName='';
     q('prFileName').textContent='없음'; q('prFileName').title='';
@@ -4045,7 +4029,7 @@ const PR=(()=>{
   });
   q('prCopy').addEventListener('click',async()=>{
     if(!last) return;
-    const btn=q('prCopy'), ok=await copyText(q('prReport').textContent);
+    const btn=q('prCopy'), ok=await copyTextShared(q('prReport').textContent);
     if(!ok){ toast('복사하지 못했습니다. 결과서를 직접 선택해 복사해 주세요.'); return; }
     btn.textContent='복사됨'; btn.classList.add('done');
     clearTimeout(btn.t); btn.t=setTimeout(()=>{ btn.textContent='결과 복사하기'; btn.classList.remove('done'); },1500);
