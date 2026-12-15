@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.8 | 2026-12-14 | 기초연금 조사결과 및 월별조사실적 엑셀파일 저장기능 추가  -->
+<!-- APP_VERSION: v1.7.9 | 2026-12-15 | 기초연금 선택 다운로드 오류 수정: exportPension의 실적서식 복사 코드 제거, // 주석에 삼켜진 코드 복구 -->
 <!-- HISTORY: v1.7.7 | 2026-12-12 | 오류·중복코드 정리: aTable4 중복 제거, CSS 깨짐 복구, renderRecv 죽은 코드 제거, copyText 공용화, 근로소득은 업로드 값 그대로 표시  -->
 <!-- HISTORY: v1.7.6 | 2026-12-11 | 기초연금조사결과 업로드 박스 진하게·참고사항 입력  -->
 <!-- HISTORY: v1.7.5 | 2026-12-11 | 급여변동 처리날짜 머리글 클릭 정렬  -->
@@ -1939,7 +1939,8 @@ function exportPension(){
   const rows=chkRows('pension');
   if(!rows.length){ toast('체크한 행이 없습니다'); return; }
   const wb=XLSX.utils.book_new();
-  wb.CalcPr={fullCalcOnLoad:true};   // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지) let exported=0;
+  wb.CalcPr={fullCalcOnLoad:true}; // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지)
+  let exported=0;
   for(const spec of PEN_RESULT_SHEETS){
     const list=rows.filter(r=>r.res===spec.res);
     if(!list.length) continue;   // 선택된 대상자가 없는 시트는 만들지 않는다
@@ -1947,51 +1948,7 @@ function exportPension(){
     const aoa=[[spec.title,'','','','','','','',''],['','','','','','','','',''],['연번','구분','동명','성명','주민등록번호','유형','소득인정액(원)','조사결과','비고'],['','','','','','','','','']];
     list.forEach((r,i)=>aoa.push([i+1,'기초연금',r.dong||'',r.name||'',r.rrn||'',penHhtype(r.hhtype),(r.inc===''||r.inc==null||isNaN(Number(r.inc))?'':Number(r.inc)),spec.result,r.note||'']));
     const ws=XLSX.utils.aoa_to_sheet(aoa);
-  const L=c=>XLSX.utils.encode_col(c);
-  const V=aoa.map(row=>row.map(v=>typeof v==='number'?v:0));   // 숫자 그리드: 입력값 + 계산한 수식값
-  const num=(r,c)=>V[r][c]||0;
-  const setF=(r,c,f)=>perfSetF(ws,r,c,f,0);
-  const setFV=(r,c,f,val)=>{ V[r][c]=val; perfSetF(ws,r,c,f,val); };   // 수식 + 계산값(캐시) 함께 기록
-  if(isPerf){
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=6+i, row=r+1;
-      const tot=perfGroup(groups,'TOTAL'), sub=perfGroup(groups,'SUB');
-      const four=['생계','의료','주거','교육'].map(k=>perfGroup(groups,k));
-      const others=['SUB','한부모','기초연금','장애인연금','차상위본인','차상위장애인','차상위자활','차상위계층','긴급지원','주거복지','초중고','타법의료','희귀질환','자산형성'].map(k=>perfGroup(groups,k));
-      for(const g of detail){   // 각 보장 계 = 책정+제외+변경+중지 (서식 표기 그대로: 차상위계층 이후는 SUM, 자산형성은 SUM(A,B,C,D))
-        const c0=perfGroup(groups,g[0]);
-        const plusA=[2,4,6,8].map(o=>L(c0+o)+row), plusB=[3,5,7,9].map(o=>L(c0+o)+row);
-        const vA=[2,4,6,8].reduce((s,o)=>s+num(r,c0+o),0), vB=[3,5,7,9].reduce((s,o)=>s+num(r,c0+o),0);
-        if(g[0]==='자산형성'){ setFV(r,c0,'=SUM('+plusA.join(',')+')',vA); setFV(r,c0+1,'=SUM('+plusB.join(',')+')',vB); }
-        else if(c0>=121){ setFV(r,c0,'=SUM('+plusA.join('+')+')',vA); setFV(r,c0+1,'=SUM('+plusB.join('+')+')',vB); }
-        else { setFV(r,c0,'='+plusA.join('+'),vA); setFV(r,c0+1,'='+plusB.join('+'),vB); }
-      }
-      for(let ri=0;ri<4;ri++){   // 소계 책정/제외/변경/중지 = 생계+의료+주거+교육
-        setFV(r,sub+2+ri*2,'='+four.map(c=>L(c+2+ri*2)+row).join('+'),four.reduce((s,c)=>s+num(r,c+2+ri*2),0));
-        setFV(r,sub+3+ri*2,'='+four.map(c=>L(c+3+ri*2)+row).join('+'),four.reduce((s,c)=>s+num(r,c+3+ri*2),0));
-        setFV(r,tot+2+ri*2,'='+others.map(c=>L(c+2+ri*2)+row).join('+'),others.reduce((s,c)=>s+num(r,c+2+ri*2),0));   // 총계 = 소계 + 나머지 보장
-        setFV(r,tot+3+ri*2,'='+others.map(c=>L(c+3+ri*2)+row).join('+'),others.reduce((s,c)=>s+num(r,c+3+ri*2),0));
-      }
-      setFV(r,sub,'='+[2,4,6,8].map(o=>L(sub+o)+row).join('+'),[2,4,6,8].reduce((s,o)=>s+num(r,sub+o),0));   // 소계 계
-      setFV(r,sub+1,'='+[3,5,7,9].map(o=>L(sub+o)+row).join('+'),[3,5,7,9].reduce((s,o)=>s+num(r,sub+o),0));
-      setFV(r,tot,'='+[2,4,6,8].map(o=>L(tot+o)+row).join('+'),[2,4,6,8].reduce((s,o)=>s+num(r,tot+o),0));   // 총계 계
-      setFV(r,tot+1,'='+[3,5,7,9].map(o=>L(tot+o)+row).join('+'),[3,5,7,9].reduce((s,o)=>s+num(r,tot+o),0));
-    }
-    for(let c=1;c<nCols;c++){ let s=0; for(let i=0;i<PERF_DONGS.length;i++) s+=num(6+i,c); perfSetF(ws,5,c,'=SUM('+L(c)+'7:'+L(c)+'20)',s); }   // 6행 총계
-  } else {
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=5+i, row=r+1;
-      const tot=perfGroup(groups,'TOTAL'), sub=perfGroup(groups,'SUB');
-      const four=['생계','의료','주거','교육'].map(k=>perfGroup(groups,k));
-      const others=detail.filter(g=>!['생계','의료','주거','교육'].includes(g[0])).map(g=>perfGroup(groups,g[0]));   // 총계 = 소계 + 나머지 보장 (생계·의료·주거·교육은 소계에 이미 포함)
-      setFV(r,tot,'=SUM('+L(sub)+row+','+others.map(c=>L(c)+row).join(',')+')',num(r,sub)+others.reduce((s,c)=>s+num(r,c),0));   // 총계 계
-      setFV(r,tot+1,'=SUM('+L(sub+1)+row+','+others.map(c=>L(c+1)+row).join(',')+')',num(r,sub+1)+others.reduce((s,c)=>s+num(r,c+1),0));
-      setFV(r,sub,'=SUM('+four.map(c=>L(c)+row).join(',')+')',four.reduce((s,c)=>s+num(r,c),0));   // 소계 계 = 생계+의료+주거+교육
-      setFV(r,sub+1,'=SUM('+four.map(c=>L(c+1)+row).join(',')+')',four.reduce((s,c)=>s+num(r,c+1),0));
-    }
-    for(let c=1;c<39;c++){ let s=0; for(let i=0;i<PERF_DONGS.length;i++) s+=num(5+i,c); perfSetF(ws,4,c,'=SUM('+L(c)+'6:'+L(c)+'19)',s); }   // 5행 총계
-  }
-  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
+    ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
     ws['!cols']=[{wch:7},{wch:10},{wch:12},{wch:12},{wch:18},{wch:16},{wch:16},{wch:14},{wch:40}];
     ws['!rows']=[{hpt:26.25},{},{hpt:20},{hpt:20},...list.map(()=>({hpt:25}))];
     ws['A4']={t:'str',v:list.length+'명',f:'COUNT(A5:A'+last+')&"명"'};   // 서식의 인원수 수식
@@ -2017,7 +1974,8 @@ $('btnChkExport').onclick=()=>{
     for(let i=1;i<aoa.length;i++){ const v=aoa[i][j]; ws[XLSX.utils.encode_cell({r:i,c:j})]={t:'n',v:v===''?0:v,f:fTpl(sh,c).replace(/\{(\d+)\}/g,(a,n)=>XLSX.utils.encode_cell({r:i,c:+n}))}; }
   });
   const wb=XLSX.utils.book_new();
-  wb.CalcPr={fullCalcOnLoad:true};   // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지) XLSX.utils.book_append_sheet(wb,ws,SHEET_NAME[sh]);
+  wb.CalcPr={fullCalcOnLoad:true}; // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지)
+  XLSX.utils.book_append_sheet(wb,ws,SHEET_NAME[sh]);
   const d=new Date(), stamp=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());
   XLSX.writeFile(wb,`급여변동_선택${rows.length}건_${stamp}.xlsx`);
   toast(`${rows.length}건을 엑셀로 추출했습니다`);
@@ -2388,7 +2346,8 @@ $('aExport').onclick=()=>{
   }
   const ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=head.map((_,i)=>({wch:i<2?10:12}));
   const wb=XLSX.utils.book_new();
-  wb.CalcPr={fullCalcOnLoad:true};   // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지) XLSX.utils.book_append_sheet(wb,ws,'월별집계');
+  wb.CalcPr={fullCalcOnLoad:true}; // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지)
+  XLSX.utils.book_append_sheet(wb,ws,'월별집계');
   XLSX.writeFile(wb,`월별집계_${y}${d?'_'+d:''}.xlsx`);
 };
 
