@@ -1,3 +1,5 @@
+[![GitHub release](https://img.shields.io/github/v/release/paransajin-cyber/Basic-Livelihood-Investigation-Management?style=flat-square&logo=github)](https://github.com/paransajin-cyber/Basic-Livelihood-Investigation-Management/releases/latest)
+
 신청조사관리대장 프로그램
 기능과 사용법
 
