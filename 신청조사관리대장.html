@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.16 | 2026-12-17 | 월별조사실적 엑셀에 주거복지·자산형성 집계 반영 -->
+<!-- APP_VERSION: v1.7.17 | 2026-12-17 | 기초연금 엑셀 유형에 가구유형 그대로 표시 -->
+<!-- HISTORY: v1.7.16 | 2026-12-17 | 월별조사실적 엑셀에 주거복지·자산형성 집계 반영 -->
 <!-- HISTORY: v1.7.15 | 2026-12-17 | 최신버전확인 버튼과 링크 삭제, 현재 버전 표시와 새 버전 알림 추가 -->
 <!-- HISTORY: v1.7.14 | 2026-12-16 | 새기능 추가시 개인정보 오류 수정 -->
 <!-- HISTORY: v1.7.13 | 2026-12-16 | 최상단 지금 저장 오른쪽에 최신버전확인 버튼 추가, GitHub releases/latest 새 탭으로 연결 -->
@@ -1939,7 +1940,6 @@ const PEN_RESULT_SHEETS=[
   {res:'제외',title:'기초연금 신청자 조사결과(부적합-제외)',result:'부적합-제외'},
   {res:'중지',title:'기초연금 신청자 조사결과(부적합-중지)',result:'부적합-중지'}
 ];
-function penHhtype(v){ const s=String(v||'').trim(); return s.startsWith('단독')?'단독가구':s; }   // 서식의 유형 표기: 단독가구·부부1인·부부2인·부부1인->2인
 function exportPension(){
   const rows=chkRows('pension');
   if(!rows.length){ toast('체크한 행이 없습니다'); return; }
@@ -1951,7 +1951,7 @@ function exportPension(){
     if(!list.length) continue;   // 선택된 대상자가 없는 시트는 만들지 않는다
     const last=4+list.length;   // 데이터 마지막 행 (엑셀 행 번호)
     const aoa=[[spec.title,'','','','','','','',''],['','','','','','','','',''],['연번','구분','동명','성명','주민등록번호','유형','소득인정액(원)','조사결과','비고'],['','','','','','','','','']];
-    list.forEach((r,i)=>aoa.push([i+1,'기초연금',r.dong||'',r.name||'',r.rrn||'',penHhtype(r.hhtype),(r.inc===''||r.inc==null||isNaN(Number(r.inc))?'':Number(r.inc)),spec.result,r.note||'']));
+    list.forEach((r,i)=>aoa.push([i+1,'기초연금',r.dong||'',r.name||'',r.rrn||'',r.hhtype||'',(r.inc===''||r.inc==null||isNaN(Number(r.inc))?'':Number(r.inc)),spec.result,r.note||'']));
     const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];
     ws['!cols']=[{wch:7},{wch:10},{wch:12},{wch:12},{wch:18},{wch:16},{wch:16},{wch:14},{wch:40}];
@@ -4234,8 +4234,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.16)
-  const CURRENT_VERSION = "1.7.16";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.17)
+  const CURRENT_VERSION = "1.7.17";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
