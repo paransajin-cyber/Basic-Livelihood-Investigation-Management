@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.14 | 2026-12-16 | 새기능 추가시 개인정보 오류 수정 -->
+<!-- APP_VERSION: v1.7.15 | 2026-12-17 | 최신버전확인 링크 추가 -->
+<!-- HISTORY: v1.7.14 | 2026-12-16 | 새기능 추가시 개인정보 오류 수정 -->
 <!-- HISTORY: v1.7.13 | 2026-12-16 | 최상단 지금 저장 오른쪽에 최신버전확인 버튼 추가, GitHub releases/latest 새 탭으로 연결 -->
 <!-- HISTORY: v1.7.12 | 2026-12-16 | 기초연금 선택 다운로드 오류 수정: exportPension에 잘못 들어간 월별실적 코드 제거, // 주석에 삼켜진 let exported/book_append_sheet 3곳 복구 -->
-<!-- HISTORY: v1.7.7 | 2026-12-12 | 오류·중복코드 정리: aTable4 중복 제거, CSS 깨짐 복구, renderRecv 죽은 코드 제거, copyText 공용화, 근로소득은 업로드 값 그대로 표시  -->
-<!-- HISTORY: v1.7.6 | 2026-12-11 | 기초연금조사결과 업로드 박스 진하게·참고사항 입력  -->
 
 <html lang="ko">
 <head>
@@ -450,12 +449,15 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
 
 <div class="top">
   <h1>신청조사관리대장</h1>
+  <div class="version-info">
+    현재 버전: <span id="current-version"></span>
+    <span id="update-status"></span>
+  </div>
   <span class="file" id="fileName">파일 없음</span>
   <span class="sp"></span>
   <span class="save" id="save"><i class="dot"></i><span id="saveTxt">파일 미연결</span></span>
   <button class="btn" id="btnBackup" title="현재 내용을 엑셀 파일로 내려받습니다">백업 받기</button>
   <button class="btn pri" id="btnSave" title="Ctrl+S">지금 저장</button>
-  <a class="btn" id="btnLatest" href="https://github.com/paransajin-cyber/Basic-Livelihood-Investigation-Management/releases/latest" target="_blank" rel="noopener" title="GitHub 최신 릴리스 페이지를 새 탭으로 엽니다">최신버전확인</a>
 </div>
 
 <div class="tabs" id="tabs">
@@ -4229,6 +4231,52 @@ const PR=(()=>{
 
 window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refreshVisible(); updateStats(); } });
 })();
+</script>
+<script>
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.15)
+  const CURRENT_VERSION = "1.7.15";
+
+  document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
+
+  // 버전 숫자를 자리별로 비교: latest가 current보다 높을 때만 true
+  // (원본의 latest !== CURRENT_VERSION 방식은 GitHub 최신이 더 낮아도
+  //  "새 버전 있음"으로 잘못 표시합니다)
+  function isNewerVersion(latest, current) {
+    const a = latest.split(".").map(Number);
+    const b = current.split(".").map(Number);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      const x = a[i] || 0, y = b[i] || 0;
+      if (x !== y) return x > y;
+    }
+    return false;
+  }
+
+  fetch("https://api.github.com/repos/paransajin-cyber/Basic-Livelihood-Investigation-Management/releases/latest")
+    .then(res => {
+      if (!res.ok) throw new Error("GitHub 응답 오류: " + res.status);
+      return res.json();
+    })
+    .then(data => {
+      if (!data.tag_name || !data.html_url) return;
+      // 태그에 'v'가 붙어있으면 제거 (예: v1.2.0 → 1.2.0)
+      const latest = data.tag_name.replace(/^v/, "");
+
+      if (isNewerVersion(latest, CURRENT_VERSION)) {
+        const status = document.getElementById("update-status");
+        const link = document.createElement("a");
+        link.href = data.html_url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.style.color = "#007bff";
+        link.style.textDecoration = "none";
+        link.textContent = "새 버전 " + latest + " 있음";
+        status.textContent = " → ";
+        status.appendChild(link);
+      }
+    })
+    .catch(() => {
+      // API 호출 실패 시 아무것도 표시하지 않음 (프로그램은 정상 동작)
+    });
 </script>
 </body>
 </html>
