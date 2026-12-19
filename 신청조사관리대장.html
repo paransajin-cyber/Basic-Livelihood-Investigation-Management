@@ -33,6 +33,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .btn:hover{background:#f3f6f9}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .btn.pri:hover{background:var(--accent-d)}
+.btn.pri2{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.btn.pri2:hover{background:#1d4ed8}
+.btn.pri2{background:#24a4cf;border-color:#2563eb;color:#fff;font-weight:600}
+.btn.pri2:hover{background:rgb(10, 101, 131)}
 
 /* 탭 */
 .tabs{display:flex;gap:2px;padding:8px 14px 0;background:var(--bg)}
@@ -513,7 +517,7 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
             <label>월 <select id="aM"></select></label>
             <label>행정동 <select id="aD"></select></label>
             <button class="btn" id="aExport">연간 집계 엑셀로 내보내기</button>
-            <button class="btn" id="aExportPerf">조사실적·신청건수 시트에 저장</button>
+            <button class="btn pri2" id="aExportPerf">조사실적·신청건수 시트에 저장</button>
           </div>
         </div>
 
