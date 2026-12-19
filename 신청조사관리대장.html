@@ -1,10 +1,8 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.17 | 2026-12-17 | 기초연금 엑셀 유형에 가구유형 그대로 표시 -->
+<!-- APP_VERSION: v1.7.18 | 2026-12-19 | 기초연금조사결과 거주유형에 공공임대 추가 -->
 <!-- HISTORY: v1.7.16 | 2026-12-17 | 월별조사실적 엑셀에 주거복지·자산형성 집계 반영 -->
 <!-- HISTORY: v1.7.15 | 2026-12-17 | 최신버전확인 버튼과 링크 삭제, 현재 버전 표시와 새 버전 알림 추가 -->
 <!-- HISTORY: v1.7.14 | 2026-12-16 | 새기능 추가시 개인정보 오류 수정 -->
-<!-- HISTORY: v1.7.13 | 2026-12-16 | 최상단 지금 저장 오른쪽에 최신버전확인 버튼 추가, GitHub releases/latest 새 탭으로 연결 -->
-<!-- HISTORY: v1.7.12 | 2026-12-16 | 기초연금 선택 다운로드 오류 수정: exportPension에 잘못 들어간 월별실적 코드 제거, // 주석에 삼켜진 let exported/book_append_sheet 3곳 복구 -->
 
 <html lang="ko">
 <head>
@@ -782,6 +780,7 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
                   <label><input type="radio" name="prRes" value="전세"><span>전세</span></label>
                   <label><input type="radio" name="prRes" value="월세"><span>월세</span></label>
                   <label><input type="radio" name="prRes" value="사용대차"><span>사용대차</span></label>
+                  <label><input type="radio" name="prRes" value="공공임대"><span>공공임대</span></label>
                 </div></div>
             </div>
             <div class="pr-acts"><button type="button" class="pr-btn pri" id="prCalc" disabled>다시 계산</button></div>
@@ -4234,8 +4233,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.17)
-  const CURRENT_VERSION = "1.7.17";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.18)
+  const CURRENT_VERSION = "1.7.18";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
