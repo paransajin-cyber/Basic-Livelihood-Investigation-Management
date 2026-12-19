@@ -1,8 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.18 | 2026-12-19 | 기초연금조사결과 거주유형에 공공임대 추가 -->
-<!-- HISTORY: v1.7.16 | 2026-12-17 | 월별조사실적 엑셀에 주거복지·자산형성 집계 반영 -->
-<!-- HISTORY: v1.7.15 | 2026-12-17 | 최신버전확인 버튼과 링크 삭제, 현재 버전 표시와 새 버전 알림 추가 -->
-<!-- HISTORY: v1.7.14 | 2026-12-16 | 새기능 추가시 개인정보 오류 수정 -->
+<!-- APP_VERSION: v1.7.19 | 2026-12-19 | 월별조사실적을 전체 파일의 조사실적·신청건수 시트에 저장 -->
 
 <html lang="ko">
 <head>
@@ -516,7 +513,7 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
             <label>월 <select id="aM"></select></label>
             <label>행정동 <select id="aD"></select></label>
             <button class="btn" id="aExport">연간 집계 엑셀로 내보내기</button>
-            <button class="btn" id="aExportPerf">월별조사실적 엑셀로 내보내기</button>
+            <button class="btn" id="aExportPerf">조사실적·신청건수 시트에 저장</button>
           </div>
         </div>
 
@@ -2356,11 +2353,11 @@ $('aExport').onclick=()=>{
 };
 
 
-/* ---------- 월별조사실적 서식 엑셀로 내보내기 ---------- */
-// 업로드한 월별조사실적서식(.xls)과 같은 서식으로 내보낸다. 시트 구성은 "M월"(조사실적) + "M월 신청건수"이다.
-// 월을 고르면 해당 월만, 연간 합계면 12개월분(24개 시트)을 만든다.
-// 합계/소계/계 칸은 서식의 수식을 그대로 넣어 엑셀이 계산하고,
-// 보장별 처리구분별 가구/인원 입력칸만 관리대장 집계값(월별집계 대시보드의 처리현황·신청현황과 같은 기준)으로 채운다.
+/* ---------- 월별조사실적을 전체 파일의 조사실적·신청건수 시트에 저장 ---------- */
+// 전체 엑셀파일에 미리 넣어 둔 "조사실적"·"신청건수" 시트(월별조사실적서식과 같은 형식)에
+// 선택한 월의 집계값을 써 넣고 전체 파일을 저장한다. 새 파일은 만들지 않는다.
+// 시트의 셀 서식과 수식은 그대로 두고, 수식이 없는 입력칸(보장별 처리구분별 가구/인원)만
+// 관리대장 집계값(월별집계 대시보드의 처리현황·신청현황과 같은 기준)으로 채운다. 수식은 만들지 않는다.
 // 서식에 없는 보장(해산·장제·자활 등)은 공란으로 둔다. 주거복지·자산형성은 탭 내용이 보장명과 관계없이 한 줄로 집계되어 서식의 해당 그룹에 들어간다.
 // 가구/인원은 0이면 공란으로 둔다(서식에서 빈칸은 0으로 계산된다).
 const PERF_DONGS=['안양1동','안양2동','안양3동','안양4동','안양5동','안양6동','안양7동','명학동','병목안동','석수1동','석수2동','충훈동','박달동','호현동'];   // 실적서식 동별 행 순서 (만안구 14개 동)
@@ -2478,20 +2475,82 @@ function perfSheet(y,m,perDong,kind){
   ws['!rows']=(isPerf?PERF_H_PERF:PERF_H_REQ).map(h=>({hpt:h==null?15:h}));
   return ws;
 }
-$('aExportPerf').onclick=()=>{
-  const y=+$('aY').value, mSel=+$('aM').value, dSel=$('aD').value;
-  if(dSel&&!PERF_DONGS.includes(dSel)){ toast('선택한 행정동은 월별조사실적 서식(만안구 14개 동)에 없습니다. 행정동을 전체나 만안구 동으로 바꾸고 다시 눌러주세요.'); return; }
-  const months=mSel?[mSel]:[1,2,3,4,5,6,7,8,9,10,11,12];
-  const dongs=dSel?[dSel]:PERF_DONGS;
-  const wb=XLSX.utils.book_new();
-  for(const m of months){
-    const perDong={};
-    for(const d of dongs) perDong[d]={proc:aggregate(y,m,d),recv:aggregateRecv(y,m,d)};
-    XLSX.utils.book_append_sheet(wb,perfSheet(y,m,perDong,'perf'),m+'월');
-    XLSX.utils.book_append_sheet(wb,perfSheet(y,m,perDong,'req'),m+'월 신청건수');
+let perfTarget=null;   // {y,m,dongs}: 조사실적·신청건수 시트에 써 넣을 월. 저장할 때마다 이 기준으로 다시 계산해 반영한다
+/* 조사실적/신청건수 시트의 입력칸 좌표와 값. 값은 null이면 공란으로 비운다.
+   합계·소계·계 같은 수식 칸은 대상에 넣지 않는다. */
+function perfCells(kind,perDong,dongs){
+  const isPerf=kind==='perf', groups=isPerf?PERF_GROUPS:PERF_REQ_GROUPS;
+  const detail=groups.filter(g=>g[0]!=='TOTAL'&&g[0]!=='SUB');
+  const cells=new Map(), put=(rn,c,v)=>{ const k=rn+','+c; cells.set(k,(cells.get(k)||0)+(v||0)); };
+  for(const dong of dongs){
+    const i=PERF_DONGS.indexOf(dong); if(i<0) continue;
+    const rn=(isPerf?7:6)+i;   // 동별 행: 조사실적 7~20행, 신청건수 6~19행
+    for(const g of detail){ const c0=g[2]-1; const offs=isPerf?[2,3,4,5,6,7,8,9]:[0,1]; for(const o of offs) cells.set(rn+','+(c0+o),null); }
+    if(isPerf){
+      const proc=perDong[dong]&&perDong[dong].proc;
+      if(proc) for(const [name,a] of proc){ const gk=PERF_MAP[name]; if(!gk) continue; const c0=perfGroup(groups,gk);
+        for(let ri=0;ri<4;ri++){ const v=a[PERF_RES[ri]]; if(!v) continue; put(rn,c0+2+ri*2,v.n); put(rn,c0+3+ri*2,v.p); } }
+    } else {
+      const recv=perDong[dong]&&perDong[dong].recv;
+      if(recv) for(const [name,a] of recv){ const gk=PERF_MAP[name]; if(!gk) continue; const c0=perfGroup(groups,gk);
+        put(rn,c0,a.n); put(rn,c0+1,a.p); }
+    }
   }
-  XLSX.writeFile(wb,'월별조사실적_'+y+'년'+(mSel?'_'+mSel+'월':'')+(dSel?'_'+dSel:'')+'.xlsx');
-  toast(y+'년 '+(mSel?mSel+'월':'1~12월')+' 월별조사실적을 엑셀로 내보냈습니다'+(dSel?' ('+dSel+')':''));
+  for(const [k,v] of cells) if(!v) cells.set(k,null);   // 0은 공란 (서식에서 빈칸은 0으로 계산된다)
+  return cells;
+}
+function perfPerDong(){ const perDong={}; for(const d of perfTarget.dongs) perDong[d]={proc:aggregate(perfTarget.y,perfTarget.m,d),recv:aggregateRecv(perfTarget.y,perfTarget.m,d)}; return perDong; }
+/* 시트 XML에서 대상 입력칸만 교체한다. 기존 셀의 서식(s)은 유지하고, 수식이 있는 셀은 건드리지 않는다. */
+function patchPerfSheetXml(xml,cells){
+  const m=xml.match(/<sheetData\s*\/>|<sheetData\b[^>]*>[\s\S]*?<\/sheetData>/);
+  if(!m) throw new PatchError('조사실적·신청건수 시트 구조를 확인할 수 없습니다');
+  const inner=(m[0].match(/^<sheetData\b[^>]*>([\s\S]*)<\/sheetData>$/)||[])[1]||'';
+  const rows=new Map(); let maxR=0,lastR=0;
+  inner.replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g,(all,at,body)=>{
+    const ra=getAttr(at,'r'); const rn=ra?+ra:lastR+1; lastR=rn;
+    const cs=new Map(); let lastC=-1;
+    (body||'').replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(cx,ca,cbody)=>{
+      const ref=getAttr(ca,'r'); const ci=ref?colIndex(ref.match(/^[A-Z]+/)[0]):lastC+1; lastC=ci;
+      cs.set(ci,{s:getAttr(ca,'s'),xml:ref?cx:cx.replace(/^<c\b/,'<c r="'+colName(ci)+rn+'"'),hasF:/<f[\s>]/.test(cbody||'')});
+      return cx;
+    });
+    rows.set(rn,{attrs:at.replace(/\s(?:r|spans)\s*=\s*(?:"[^"]*"|'[^']*')/g,''),cells:cs});
+    if(rn>maxR) maxR=rn; return all;
+  });
+  for(const [k,v] of cells){
+    const [rn,c]=k.split(',').map(Number);
+    if(!rows.has(rn)){ rows.set(rn,{attrs:'',cells:new Map()}); if(rn>maxR) maxR=rn; }
+    const row=rows.get(rn), ex=row.cells.get(c);
+    if(ex&&ex.hasF) continue;   // 수식이 들어간 셀에는 데이터를 넣지 않는다
+    const x=cellXml(colName(c)+rn,ex?ex.s:null,v);
+    if(x) row.cells.set(c,{s:ex?ex.s:null,xml:x,hasF:false}); else row.cells.delete(c);
+  }
+  const out=[];
+  for(let rn=1;rn<=maxR;rn++){ const row=rows.get(rn); if(!row) continue;
+    const cs=[...row.cells.entries()].sort((a,b)=>a[0]-b[0]).map(e=>({xml:e[1].xml}));
+    out.push(rowXml(rn,row.attrs,cs)); }
+  return xml.replace(m[0],'<sheetData>'+out.join('')+'</sheetData>');
+}
+/* 새 파일을 만들 때(서식 보존 경로를 못 쓸 때) extras 시트 객체에 같은 값을 반영한다 */
+function applyPerfToWs(ws,kind){
+  if(!perfTarget||!ws) return;
+  for(const [k,v] of perfCells(kind,perfPerDong(),perfTarget.dongs)){
+    const [rn,c]=k.split(',').map(Number), ref=XLSX.utils.encode_cell({r:rn-1,c});
+    const ex=ws[ref]; if(ex&&ex.f) continue;   // 수식 셀은 그대로 둔다
+    if(v==null){ if(ex&&ex.s!=null) ws[ref]={t:'z',s:ex.s}; else delete ws[ref]; }
+    else ws[ref]=Object.assign(ex&&ex.s!=null?{s:ex.s}:{}, {t:'n',v});
+  }
+}
+$('aExportPerf').onclick=async()=>{
+  const y=+$('aY').value, mSel=+$('aM').value, dSel=$('aD').value;
+  if(!mSel){ toast('조사실적·신청건수 시트에는 한 달치만 들어가니, 월을 먼저 선택해 주세요.'); return; }
+  if(dSel&&!PERF_DONGS.includes(dSel)){ toast('선택한 행정동은 월별조사실적 서식(만안구 14개 동)에 없습니다. 행정동을 전체나 만안구 동으로 바꾸고 다시 눌러주세요.'); return; }
+  const miss=['조사실적','신청건수'].filter(n=>!extras.some(x=>x.name===n));
+  if(miss.length){ toast('전체 파일에 "'+miss.join('", "')+'" 시트가 없습니다. 서식 시트를 먼저 넣어 주세요.',5000); return; }
+  perfTarget={y,m:mSel,dongs:dSel?[dSel]:PERF_DONGS.slice()};
+  S.dirty=true;
+  await saveNow();
+  if(!S.dirty) toast(y+'년 '+mSel+'월 실적을 조사실적·신청건수 시트에 저장했습니다'+(dSel?' ('+dSel+' 행만)':''));
 };
 
 /* ---------- 설정 ---------- */
@@ -2596,7 +2655,7 @@ function buildWb(){
   }
   const ss=XLSX.utils.aoa_to_sheet(A.set); ss['!cols']=[{wch:14},{wch:16},{wch:28}];
   XLSX.utils.book_append_sheet(wb,ss,SET_SHEET);
-  extras.forEach(x=>{ try{ XLSX.utils.book_append_sheet(wb,x.ws,x.name); }catch(e){} });
+  extras.forEach(x=>{ try{ if(x.name==='조사실적') applyPerfToWs(x.ws,'perf'); else if(x.name==='신청건수') applyPerfToWs(x.ws,'req'); XLSX.utils.book_append_sheet(wb,x.ws,x.name); }catch(e){} });
   return wb;
 }
 
@@ -2987,6 +3046,14 @@ async function patchExisting(buf){
       }
     }
   }
+  if(perfTarget){   // 조사실적·신청건수 시트: 서식·수식은 그대로 두고 입력칸만 집계값으로 교체
+    const perDong=perfPerDong();
+    for(const [sheetName,kind] of [['조사실적','perf'],['신청건수','req']]){
+      const t=tgt[rid[sheetName]]; if(!t) throw new PatchError('전체 파일에 "'+sheetName+'" 시트가 없습니다');
+      const e=by.get(resolvePath('xl/',t)); if(!e) throw new PatchError('시트 파일이 없습니다: '+sheetName);
+      await zSet(e,patchPerfSheetXml(await zText(e),perfCells(kind,perDong,perfTarget.dongs)));
+    }
+  }
   // 필터 영역을 나타내는 이름 정의도 같은 범위로 맞춘다
   wbXml=wbXml.replace(/<definedName\b[^>]*>[^<]*<\/definedName>/g,t=>{
     if(!/_xlnm\._FilterDatabase/.test(t)) return t;
@@ -2995,6 +3062,10 @@ async function patchExisting(buf){
   });
   // 수식이 있는 통합 문서면 계산 체인을 지우고(엑셀이 다시 만든다) 열 때 다시 계산하도록 표시
   const cc=by.get('xl/calcChain.xml');
+  if(perfTarget&&!cc&&!/fullCalcOnLoad/.test(wbXml)){   // 입력값이 바뀌었으니 열 때 수식을 다시 계산하게 한다
+    wbXml=/<calcPr\b/.test(wbXml)?wbXml.replace(/<calcPr\b([^>]*?)(\/?)>/,(a,at,sl)=>'<calcPr'+at+' fullCalcOnLoad="1"'+sl+'>')
+      :wbXml.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');
+  }
   if(cc){
     ents.splice(ents.indexOf(cc),1);
     const ctE=by.get('[Content_Types].xml');
@@ -3509,9 +3580,9 @@ function normCell(col,v){
   if(col.t==='house') return houseValue(v);
   return String(v).trim();
 }
-function resetData(){ for(const sh of GRIDS) data[sh]=[blankRow(sh)]; extras=[]; }
+function resetData(){ for(const sh of GRIDS) data[sh]=[blankRow(sh)]; extras=[]; perfTarget=null; }
 function loadWorkbook(wb){
-  legacyPenBen=false;
+  legacyPenBen=false; perfTarget=null;
   const known=[SHEET_NAME.gicho,SHEET_NAME.pension,SHEET_NAME.juga,SHEET_NAME.save,SHEET_NAME.jogun,SHEET_NAME.change,SET_SHEET];
   extras=wb.SheetNames.filter(n=>!known.includes(n)).map(n=>({name:n,ws:wb.Sheets[n]}));
   for(const sh of GRIDS){
@@ -4233,8 +4304,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.18)
-  const CURRENT_VERSION = "1.7.18";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.19)
+  const CURRENT_VERSION = "1.7.19";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
