@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.22 | 2026-12-21 | 만안구 외 행정동도 시트에 있으면 저장 -->
+<!-- APP_VERSION: v1.7.23 | 2026-12-21 | 월별집계·계산기·기초연금조사결과·설정 탭에서 하단 요약줄 숨김 -->
 
 <html lang="ko">
 <head>
@@ -2068,6 +2068,7 @@ function showPane(p){
   curPane=p;
   const isGrid=GRIDS.includes(p);
   $('pane-grid').classList.toggle('on',isGrid);
+  $('foot').style.display=isGrid?'':'none';   // 하단 요약줄은 시트 탭에서만 보인다
   $('pane-agg').classList.toggle('on',p==='agg');
   $('pane-set').classList.toggle('on',p==='set');
   $('pane-calc').classList.toggle('on',p==='calc');
@@ -4324,8 +4325,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.22)
-  const CURRENT_VERSION = "1.7.22";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.23)
+  const CURRENT_VERSION = "1.7.23";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
