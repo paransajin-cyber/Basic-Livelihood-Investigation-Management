@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.21 | 2026-12-21 | 시트에 없는 행정동은 제외하고 있는 행정동만 저장 -->
+<!-- APP_VERSION: v1.7.22 | 2026-12-21 | 만안구 외 행정동도 시트에 있으면 저장 -->
 
 <html lang="ko">
 <head>
@@ -2565,10 +2565,9 @@ function applyPerfToWs(ws,kind){
 $('aExportPerf').onclick=async()=>{
   const y=+$('aY').value, mSel=+$('aM').value, dSel=$('aD').value;
   if(!mSel){ toast('조사실적·신청건수 시트에는 한 달치만 들어가니, 월을 먼저 선택해 주세요.'); return; }
-  if(dSel&&!PERF_DONGS.includes(dSel)){ toast('선택한 행정동은 월별조사실적 서식(만안구 14개 동)에 없습니다. 행정동을 전체나 만안구 동으로 바꾸고 다시 눌러주세요.'); return; }
   const miss=['조사실적','신청건수'].filter(n=>!extras.some(x=>x.name===n));
   if(miss.length){ toast('전체 파일에 "'+miss.join('", "')+'" 시트가 없습니다. 서식 시트를 먼저 넣어 주세요.',5000); return; }
-  perfTarget={y,m:mSel,dongs:dSel?[dSel]:PERF_DONGS.slice()};
+  perfTarget={y,m:mSel,dongs:dSel?[dSel]:settings.dongs.slice()};   // 시트에 이름이 있는 행정동만 저장되고, 없는 행정동은 제외된다
   S.dirty=true;
   await saveNow();
   if(!S.dirty) toast(y+'년 '+mSel+'월 실적을 조사실적·신청건수 시트에 저장했습니다'+(dSel?' ('+dSel+' 행만)':''));
@@ -4325,8 +4324,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.21)
-  const CURRENT_VERSION = "1.7.21";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.22)
+  const CURRENT_VERSION = "1.7.22";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
