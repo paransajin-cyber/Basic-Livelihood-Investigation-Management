@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.20 | 2026-12-21 | 조사실적·신청건수 시트에서 행정동 이름을 찾아 입력 -->
+<!-- APP_VERSION: v1.7.21 | 2026-12-21 | 시트에 없는 행정동은 제외하고 있는 행정동만 저장 -->
 
 <html lang="ko">
 <head>
@@ -2488,7 +2488,7 @@ function perfCells(kind,perDong,dongs,rowOf){   // rowOf(동 이름) -> 시트�
   const cells=new Map(), put=(rn,c,v)=>{ const k=rn+','+c; cells.set(k,(cells.get(k)||0)+(v||0)); };
   for(const dong of dongs){
     const rn=rowOf(dong);
-    if(!rn) throw new PatchError('시트에서 행정동 "'+dong+'" 행을 찾을 수 없습니다');
+    if(!rn) continue;   // 시트에 없는 행정동은 제외하고, 있는 행정동만 저장한다
     for(const g of detail){ const c0=g[2]-1; const offs=isPerf?[2,3,4,5,6,7,8,9]:[0,1]; for(const o of offs) cells.set(rn+','+(c0+o),null); }
     if(isPerf){
       const proc=perDong[dong]&&perDong[dong].proc;
@@ -4325,8 +4325,8 @@ window.addEventListener('focus',()=>{ if(started&&GRIDS.includes(curPane)){ refr
 })();
 </script>
 <script>
-  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.20)
-  const CURRENT_VERSION = "1.7.20";
+  // 배포할 때마다 여기만 수정하세요 (지금 파일 기준 v1.7.21)
+  const CURRENT_VERSION = "1.7.21";
 
   document.getElementById("current-version").textContent = "v" + CURRENT_VERSION;
 
