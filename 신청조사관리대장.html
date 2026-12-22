@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- APP_VERSION: v1.7.23 | 2026-12-21 | 월별집계·계산기·기초연금조사결과·설정 탭에서 하단 요약줄 숨김 -->
+<!-- APP_VERSION: v1.7.24 | 2026-12-21 | 월별집계에서 여러 행정동을 선택할 수 있게 수정  -->
 
 <html lang="ko">
 <head>
@@ -33,8 +33,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .btn:hover{background:#f3f6f9}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .btn.pri:hover{background:var(--accent-d)}
-.btn.pri2{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
-.btn.pri2:hover{background:#1d4ed8}
 .btn.pri2{background:#24a4cf;border-color:#2563eb;color:#fff;font-weight:600}
 .btn.pri2:hover{background:rgb(10, 101, 131)}
 
@@ -79,7 +77,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .r:hover .rn .x,.r:focus-within .rn .x{visibility:visible}
 .r .rn .x:hover{color:var(--red)}
 .c{flex:none;height:100%;border-right:1px solid var(--line2)}
-.c input,.c select,.c textarea{width:100%;height:100%;border:0;background:transparent;padding:0 7px;font:14px;color:#000000;outline:none;border-radius:0}
+.c input,.c select,.c textarea{width:100%;height:100%;border:0;background:transparent;padding:0 7px;font-size:14px;color:#000000;outline:none;border-radius:0}
 .c textarea{resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding:7px;line-height:18px;display:block}
 .r[data-sheet="gicho"] .c:not(.num):not(.note) input,.r[data-sheet="pension"] .c:not(.num):not(.note) input,.r[data-sheet="juga"] .c:not(.num):not(.note) input,.r[data-sheet="save"] .c:not(.num):not(.note) input,.r[data-sheet="jogun"] .c:not(.num):not(.note) input,.r[data-sheet="change"] .c:not(.num):not(.note):not(.calc) input{text-align:center}
 .r[data-sheet="gicho"] .c.hh input,.r[data-sheet="pension"] .c.hh input,.r[data-sheet="juga"] .c.hh input,.r[data-sheet="save"] .c.hh input,.r[data-sheet="jogun"] .c.hh input,.r[data-sheet="change"] .c.hh input{text-align:center}.r[data-sheet="gicho"] .c.due,.r[data-sheet="juga"] .c.due{justify-content:center}
@@ -182,6 +180,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .agg-filters label{font-size:13px;color:var(--sub)}
 .agg-filters select{height:34px;border:1px solid #d7dee8;border-radius:9px;padding:0 10px;background:#fff;font-weight:600;color:var(--ink)}
 .agg-filters .btn{height:34px;border-radius:9px;padding:0 14px;font-weight:700}
+.agg-ms{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.agg-ms-btn{height:34px;min-width:118px;max-width:210px;border:1px solid #d7dee8;border-radius:9px;padding:0 28px 0 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235d6978'/%3E%3C/svg%3E") no-repeat right 10px center;font:inherit;font-weight:600;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agg-ms-btn:hover{border-color:#94a3b8}
+.agg-ms-btn.has{border-color:var(--accent);background-color:var(--accent-bg);color:var(--accent-d)}
+.agg-ms-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:40;width:210px;max-height:320px;display:flex;flex-direction:column;background:#fff;border:1px solid #cbd5e1;border-top:3px solid var(--accent);border-radius:10px;box-shadow:0 10px 28px rgba(15,42,68,.18);padding:6px}
+.agg-ms-menu[hidden]{display:none}
+.agg-ms-acts{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px 6px;margin-bottom:4px;border-bottom:1px solid var(--line2)}
+.agg-ms-acts .cnt{font-size:12px;font-weight:700;color:var(--sub)}
+.agg-ms-acts .btn.sm{height:24px;padding:0 8px;font-size:12px;border-radius:6px}
+.agg-ms-list{overflow:auto;display:flex;flex-direction:column;gap:1px}
+.agg-ms-list label{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;color:var(--ink);font-size:13px;font-weight:500;cursor:pointer}
+.agg-ms-list label:hover{background:var(--accent-bg)}
+.agg-ms-list input{accent-color:var(--accent);width:15px;height:15px;margin:0;cursor:pointer}
 .agg-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .kpi{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px 18px;box-shadow:0 4px 18px rgba(15,42,68,.05);position:relative;overflow:hidden}
 .kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kpi,#1c5b88)}
@@ -515,7 +526,17 @@ table.agg td.empty{text-align:center;color:var(--sub);padding:28px 10px}
           <div class="agg-filters">
             <label>연도 <select id="aY"></select></label>
             <label>월 <select id="aM"></select></label>
-            <label>행정동 <select id="aD"></select></label>
+            <div class="agg-ms" id="aDWrap">
+              <span>행정동</span>
+              <button type="button" class="agg-ms-btn" id="aDBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="aDMenu">전체</button>
+              <div class="agg-ms-menu" id="aDMenu" role="listbox" aria-multiselectable="true" hidden>
+                <div class="agg-ms-acts">
+                  <span class="cnt" id="aDCnt">전체 보기</span>
+                  <button type="button" class="btn sm" id="aDClear">선택 해제</button>
+                </div>
+                <div class="agg-ms-list" id="aDList"></div>
+              </div>
+            </div>
             <button class="btn" id="aExport">연간 집계 엑셀로 내보내기</button>
             <button class="btn pri2" id="aExportPerf">조사실적·신청건수 시트에 저장</button>
           </div>
@@ -1191,12 +1212,13 @@ function remaining(today,due){
   let n=0; const d=new Date(e); while(d<t){ d.setUTCDate(d.getUTCDate()+1); if(isBiz(d)) n++; }
   return -Math.max(1,n);
 }
-function rowStatus(row,sh){
+function rowStatus(row,sh,today){
   const due=sh==='save'?(isDate(row.due)?row.due:''):(row.recv?calcDue(row.recv):(isDate(row.valid)?row.valid:''));   // 자산형성는 처리기한 직접입력, 조건부수급자는 접수일이 없어 유효일자를 기한으로 본다
   if(row.done || row.decD) return {s:'done',due,badge:due?'':'',warn:false};
   if(!due) return {s:'none',due:'',badge:''};
-  const r=row.recv ? remaining(todayStr(),due)
-                 : Math.round((utc(due)-utc(todayStr()))/86400000);
+  const t=today||todayStr();
+  const r=row.recv ? remaining(t,due)
+                 : Math.round((utc(due)-utc(t))/86400000);
   const warn=+due.slice(0,4)>(holSet(),maxHolYear);
   let s='ok',badge='D-'+r;
   if(r<0){ s='over'; badge='초과 '+(-r)+'일'; }
@@ -1297,14 +1319,14 @@ function noteColorKey(v){
   return c?c.k:'';
 }
 /* ---------- 필터 / 뷰 ---------- */
-function passes(sh,row,f){
+function passes(sh,row,f,today){
   if(f.dong&&row.dong!==f.dong) return false;
   if(BENSH.includes(sh)&&f.ben&&!benefitList(row.ben).includes(f.ben)) return false;
   if(sh==='jogun'&&f.ben&&row.gubun!==f.ben) return false;
   if(sh==='change'&&f.ben&&row.bj!==f.ben) return false;   // 급여변동은 보장구분으로 거른다   // 조건부수급은 보장 대신 구분(조건제시유예·조건부과유예)으로 거른다
   if(f.q){ const q=f.q.toLowerCase(); const hay=((row.name||'')+' '+(row.target||'')+' '+(row.gubun||'')+' '+(row.reason||'')+' '+(row.gp||'')+' '+(row.mgr||'')+' '+(row.rrn||'')+' '+digits(row.rrn)+' '+(row.note||'')).toLowerCase(); if(!hay.includes(q)&&!hay.includes(digits(q)&&digits(q).length>=3?digits(q):'\u0000')) return false; }
   if(f.st){
-    const st=rowStatus(row,sh).s;
+    const st=rowStatus(row,sh,today).s;
     if(f.st==='pending'&&row.done) return false;
     if(f.st==='urgent'&&!(st==='over'||st==='red'||st==='orange')) return false;
     if(f.st==='over'&&st!=='over') return false;
@@ -1316,8 +1338,9 @@ function passes(sh,row,f){
 function buildView(sh){
   const a=data[sh], f=filt[sh], v=[];
   const on=f.q||f.dong||f.st||f.ben;   // f.ben은 보장 시트에서는 보장, 조건부수급에서는 구분을 담는다
+  const today=f.st?todayStr():'';
   for(let i=0;i<a.length;i++){
-    if(!on||i===a.length-1||passes(sh,a[i],f)) v.push(i);
+    if(!on||i===a.length-1||passes(sh,a[i],f,today)) v.push(i);
   }
   if(sh==='jogun'&&jogunSort&&v.length>1){   // 조건부수급 유효일자 정렬. 빈 입력 행은 맨 아래에 둔다
     const last=v[v.length-1], body=v.slice(0,-1), dir=jogunSort==='valid-asc'?1:-1;
@@ -1414,7 +1437,7 @@ function buildRow(vp){
 }
 /* 행 색상·처리기한·경고 표시 갱신 */
 function decorate(el,row){
-  const sh=curSheet, st=rowStatus(row,curSheet), vp=+el.dataset.v;
+  const sh=curSheet, today=todayStr(), st=rowStatus(row,curSheet,today), vp=+el.dataset.v;
   const dup=(dupMap[sh].get(digits(row.rrn))||0)>1;
   el.className='r'+(vp%2?' odd':'')+' st-'+st.s;
   if(sh==='jogun' && st.s==='done') el.classList.add('jogun-done');
@@ -1422,7 +1445,7 @@ function decorate(el,row){
 // 이전 행과 처리기한이 다르면 구분선 표시 (조건부수급은 제외)
 if(vp>0 && sh!=='jogun'){
   const prevRow=data[sh][view[sh][vp-1]];
-  const prevDue=rowStatus(prevRow,sh).due;
+  const prevDue=rowStatus(prevRow,sh,today).due;
 
   if(prevDue!==st.due && (prevDue || st.due)){
     el.classList.add('due-break');
@@ -1466,13 +1489,19 @@ if(vp>0 && sh!=='jogun'){
 let rowHeights=[],rowOffsets=[0];
 const measureCanvas=document.createElement('canvas');
 const measureCtx=measureCanvas.getContext('2d');
-measureCtx.font='13px Pretendard, "Malgun Gothic", sans-serif';
+measureCtx.font='14px Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+const charWidthCache=new Map();
+function charWidth(ch){
+  let cw=charWidthCache.get(ch);
+  if(cw===undefined){ cw=measureCtx.measureText(ch).width; charWidthCache.set(ch,cw); }
+  return cw;
+}
 function textLines(value,width){
   let count=0;
   for(const line of String(value||'').split(/\r?\n/)){
     let used=0; count++;
     for(const ch of line){
-      const cw=measureCtx.measureText(ch).width;
+      const cw=charWidth(ch);
       if(used+cw>width&&used>0){ count++; used=0; }
       used+=cw;
     }
@@ -1517,8 +1546,8 @@ function resetLayer(keepScroll){
   renderWindow();
 }
 function refreshVisible(){ for(const [vp,el] of live){ decorate(el,data[curSheet][+el.dataset.i]); } }
-function rebuildAll(keepScroll){
-  closeBenefitMenu(); buildView(curSheet); buildDup(curSheet); buildHeader(); resetLayer(keepScroll); updateStats();
+function rebuildAll(keepScroll,skipTabCount){
+  closeBenefitMenu(); buildView(curSheet); buildDup(curSheet); buildHeader(); resetLayer(keepScroll); updateStats(skipTabCount);
 }
 function focusCell(vp,ci){
   const sh=curSheet, n=view[sh].length; if(!n) return;
@@ -1900,8 +1929,9 @@ layer.addEventListener('click',e=>{
 });
 body.addEventListener('scroll',()=>{ renderWindow(); scrollPos[curSheet]=body.scrollTop; },{passive:true});
 function gotoNew(){
+  clearTimeout(fqTimer);
   const sh=curSheet;
-  if(filt[sh].q||filt[sh].dong||filt[sh].st||filt[sh].ben||(sh==='jogun'&&jogunSort)||dateSort[sh]){ filt[sh]={q:'',dong:'',st:'',ben:''}; if(sh==='jogun') jogunSort=''; if(dateSort[sh]) dateSort[sh]=null; syncFilterUi(); rebuildAll(true); }
+  if(filt[sh].q||filt[sh].dong||filt[sh].st||filt[sh].ben||(sh==='jogun'&&jogunSort)||dateSort[sh]){ filt[sh]={q:'',dong:'',st:'',ben:''}; if(sh==='jogun') jogunSort=''; if(dateSort[sh]) dateSort[sh]=null; syncFilterUi(); rebuildAll(true,true); }
   appendedTrailing();
   focusCell(view[sh].length-1,0);
 }
@@ -2008,43 +2038,50 @@ function syncFilterUi(){
   const fs=$('fsort'); fs.value=curSheet==='jogun'?jogunSort:''; fs.style.display=curSheet==='jogun'?'':'none';
   const isChk=CHK_SHEETS.includes(curSheet), nc=curSheet==='change'; $('btnChkExport').style.display=isChk?'':'none'; $('btnChkClear').style.display=isChk?'':'none'; $('fst').style.display=nc?'none':''; ['chOrange','chRed','chOver'].forEach(id=>$(id).style.display=nc?'none':'');   // 급여변동은 처리기한·처리상태가 없다
 }
-$('fq').addEventListener('input',e=>{ filt[curSheet].q=e.target.value.trim(); rebuildAll(false); });
-$('fdong').addEventListener('change',e=>{ filt[curSheet].dong=e.target.value; rebuildAll(false); });
-$('fben').addEventListener('change',e=>{ filt[curSheet].ben=e.target.value; rebuildAll(false); });
-$('fst').addEventListener('change',e=>{ filt[curSheet].st=e.target.value; rebuildAll(false); });
-$('fsort').addEventListener('change',e=>{ if(curSheet==='jogun'){ jogunSort=e.target.value; rebuildAll(false); } });
+let fqTimer=null;
+$('fq').addEventListener('input',e=>{
+  const v=e.target.value.trim();
+  clearTimeout(fqTimer);
+  if(!v){ filt[curSheet].q=''; rebuildAll(false,true); return; }
+  fqTimer=setTimeout(()=>{ filt[curSheet].q=v; rebuildAll(false,true); },120);
+});
+$('fdong').addEventListener('change',e=>{ filt[curSheet].dong=e.target.value; rebuildAll(false,true); });
+$('fben').addEventListener('change',e=>{ filt[curSheet].ben=e.target.value; rebuildAll(false,true); });
+$('fst').addEventListener('change',e=>{ filt[curSheet].st=e.target.value; rebuildAll(false,true); });
+$('fsort').addEventListener('change',e=>{ if(curSheet==='jogun'){ jogunSort=e.target.value; rebuildAll(false,true); } });
 hd.addEventListener('click',e=>{   // 머리글 클릭 정렬: 입력 순서 → 오름차순 → 내림차순 → 입력 순서
   const h=e.target.closest('[data-sort]'); if(!h) return;
   if(curSheet==='jogun'){   // 조건부수급 유효일자
     if(h.dataset.sort!=='valid') return;
     jogunSort=jogunSort===''?'valid-asc':jogunSort==='valid-asc'?'valid-desc':'';
-    syncFilterUi(); rebuildAll(false);
+    syncFilterUi(); rebuildAll(false,true);
     return;
   }
   if(!DATE_SORT_SH.includes(curSheet)) return;   // 기초수급·기초연금·주거복지 신청일·접수일·처리날짜, 급여변동 처리날짜
   const k=h.dataset.sort; if(!DATE_SORT_COLS.includes(k)) return;
   const ds=dateSort[curSheet];
   dateSort[curSheet]=(!ds||ds.k!==k)?{k,dir:1}:ds.dir===1?{k,dir:-1}:null;
-  rebuildAll(false);
+  rebuildAll(false,true);
 });
-function updateStats(){
-  const sh=curSheet; let o=0,r=0,g=0,done=0,incomplete=0,total=0;
+function updateStats(skipTabCount){
+  const sh=curSheet, today=todayStr();
+  let o=0,r=0,g=0,done=0,incomplete=0,total=0,sum=0,up=0,down=0;
   for(const row of data[sh]){
     if(isBlank(sh,row)) continue; total++;
+    if(sh==='change'){ sum+=Number(chgTotal(row))||0; up+=Number(row.inc)||0; down+=Number(row.dec)||0; continue; }
     if(row.done) done++;
     { const rs=resState(sh,row); if((row.done&&!rs.all)||(rs.any&&!row.done)) incomplete++; }
-    const s=rowStatus(row,sh).s; if(s==='over') o++; else if(s==='red') r++; else if(s==='orange') g++;
+    const s=rowStatus(row,sh,today).s; if(s==='over') o++; else if(s==='red') r++; else if(s==='orange') g++;
   }
   const set=(id,n,txt)=>{ const b=$(id); b.textContent=txt+' '+n+'건'; b.classList.toggle('zero',n===0); };
   set('chOrange',g,'주황(4일 이내)'); set('chRed',r,'빨강(2일 이내)'); set('chOver',o,'기한 초과');
   if(sh==='change'){
-    let sum=0, up=0, down=0; for(const row of data[sh]){ if(isBlank(sh,row)) continue; sum+=Number(chgTotal(row))||0; up+=Number(row.inc)||0; down+=Number(row.dec)||0; }
     $('foot').innerHTML=`<span>${SHEET_NAME[sh]} 전체 <b>${total.toLocaleString()}</b>건</span><span>증액상계 합계 <b>${up.toLocaleString()}</b>원</span><span>감액상계 합계 <b>${down.toLocaleString()}</b>원</span><span>총지급액 합계 <b>${sum.toLocaleString()}</b>원</span><span>화면 표시 <b>${(view[sh].length-1).toLocaleString()}</b>행</span>`;
-    updateChk(); countTabs(); return;
+    updateChk(); if(!skipTabCount) countTabs(); return;
   }
   $('foot').innerHTML=`<span>${SHEET_NAME[sh]} 전체 <b>${total.toLocaleString()}</b>건</span><span>처리 완료 <b>${done.toLocaleString()}</b>건</span><span>미처리 <b>${(total-done).toLocaleString()}</b>건</span>`+(incomplete?`<span style="color:#a45f00">처리날짜·처리구분 확인 필요 <b>${incomplete}</b>건</span>`:'')+`<span>화면 표시 <b>${(view[sh].length-1).toLocaleString()}</b>행</span>`;
   if(sh==='pension') updateChk();
-  countTabs();
+  if(!skipTabCount) countTabs();
 }
 function countTabs(){
   for(const sh of GRIDS){
@@ -2062,6 +2099,7 @@ $('tabs').addEventListener('click',e=>{
 });
 function showPane(p){
   if(!started) return;
+  clearTimeout(fqTimer);
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
   const wasGrid=GRIDS.includes(curPane);
   if(wasGrid) scrollPos[curSheet]=body.scrollTop;
@@ -2113,6 +2151,66 @@ function resultsOf(sh,r){
   const e=benefitResults(r);
   return e.length?e.map(x=>({b:x.n,r:x.r})):[{b:'(보장명 없음)',r:r.res}];
 }
+const aggDongs=new Set();   // 월별집계 다중 행정동 필터 (비어 있으면 전체)
+function dongMatch(rowDong,dong){
+  if(!dong) return true;
+  if(dong instanceof Set) return dong.size===0||dong.has(rowDong);
+  return rowDong===dong;
+}
+function selectedDongs(){
+  for(const d of [...aggDongs]) if(!settings.dongs.includes(d)) aggDongs.delete(d);
+  return settings.dongs.filter(d=>aggDongs.has(d));
+}
+function dongLabel(sel){
+  if(!sel.length) return '';
+  if(sel.length<=2) return sel.join(', ');
+  return `${sel[0]} 외 ${sel.length-1}곳`;
+}
+function dongFileSuffix(sel){
+  if(!sel.length) return '';
+  if(sel.length<=2) return '_'+sel.join('_');
+  return `_${sel[0]}_외${sel.length-1}곳`;
+}
+function syncAggDongsUi(){
+  const sel=selectedDongs(), btn=$('aDBtn'), list=$('aDList'), cnt=$('aDCnt');
+  const lbl=dongLabel(sel);
+  btn.textContent=lbl||'전체';
+  btn.title=sel.length?sel.join(', '):'전체 행정동';
+  btn.classList.toggle('has',sel.length>0);
+  cnt.textContent=sel.length?`${sel.length}개 선택`:'전체 보기';
+  $('aDClear').disabled=sel.length===0;
+  list.innerHTML=settings.dongs.map(d=>`<label><input type="checkbox" value="${esc(d)}"${aggDongs.has(d)?' checked':''}><span>${esc(d)}</span></label>`).join('');
+}
+function closeAggDongMenu(){
+  const m=$('aDMenu');
+  if(!m||m.hidden) return;
+  m.hidden=true;
+  $('aDBtn').setAttribute('aria-expanded','false');
+}
+$('aDBtn').addEventListener('click',()=>{
+  const m=$('aDMenu'), open=m.hidden;
+  if(open) syncAggDongsUi();
+  m.hidden=!open;
+  $('aDBtn').setAttribute('aria-expanded',String(open));
+});
+$('aDList').addEventListener('change',e=>{
+  const t=e.target; if(!t||t.type!=='checkbox') return;
+  if(t.checked) aggDongs.add(t.value); else aggDongs.delete(t.value);
+  renderAgg();
+});
+$('aDClear').addEventListener('click',()=>{
+  if(!aggDongs.size) return;
+  aggDongs.clear();
+  renderAgg();
+});
+document.addEventListener('pointerdown',e=>{
+  const wrap=$('aDWrap');
+  if(wrap&&!wrap.contains(e.target)) closeAggDongMenu();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeAggDongMenu();
+});
+
 function aggregate(year,month,dong){
   // 급여변동 시트의 보장구분도 집계표에 표시
   const names=[...settings.benefits,'기초연금','주거복지','자산형성',...CHG_BJ];
@@ -2124,7 +2222,7 @@ function aggregate(year,month,dong){
 
     const y=+r.done.slice(0,4), m=+r.done.slice(5,7);
     if(y!==year||(month&&m!==month)) continue;
-    if(dong&&r.dong!==dong) continue;
+    if(!dongMatch(r.dong,dong)) continue;
 
     // 급여변동은 보장구분과 성명이 모두 있는 행만 집계
     if(sh==='change' && (!r.bj || !String(r.name||'').trim())) continue;
@@ -2144,12 +2242,13 @@ function aggregate(year,month,dong){
 function newAgg(){ const o={}; RESULTS.forEach(k=>o[k]={n:0,p:0}); return o; }
 function cell(v){ return `<td class="${v?'':'z'}">${v?v.toLocaleString():'-'}</td>`; }
 function renderAgg(){
-  const yS=$('aY'), mS=$('aM'), dS=$('aD');
+  const yS=$('aY'), mS=$('aM');
   { const keep=yS.value||String(new Date().getFullYear()); yS.innerHTML=allYears().map(y=>`<option value="${y}">${y}년</option>`).join(''); yS.value=keep; }
   if(!mS.options.length) mS.innerHTML='<option value="0">연간 합계</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}월</option>`).join('');
-  const dkeep=dS.value; dS.innerHTML='<option value="">전체</option>'+settings.dongs.map(d=>`<option>${esc(d)}</option>`).join(''); dS.value=dkeep;
-  const y=+yS.value, m=+mS.value, d=dS.value;
-  $('aTitle').textContent=`${y}년 ${m?m+'월':'연간'} 처리현황 (처리날짜 기준)${d?' · '+d:''}`;
+  syncAggDongsUi();
+  const sel=selectedDongs(), d=new Set(sel), dLabel=dongLabel(sel);
+  const y=+yS.value, m=+mS.value;
+  $('aTitle').textContent=`${y}년 ${m?m+'월':'연간'} 처리현황 (처리날짜 기준)${dLabel?' · '+dLabel:''}`;
   const map=aggregate(y,m,d);
   let h='<table class="agg"><tr><th rowspan="2">보장</th>'+RESULTS.map(k=>`<th colspan="2">${k}</th>`).join('')+'</tr><tr>'+RESULTS.map(()=>'<th>가구수</th><th>가구원수</th>').join('')+'</tr>';
   const tot=newAgg();
@@ -2158,8 +2257,8 @@ function renderAgg(){
   }
   h+='<tr class="tot"><td>합계</td>'+RESULTS.map(k=>cell(tot[k].n)+cell(tot[k].p)).join('')+'</tr></table>';
   $('aTable').innerHTML=h;
-  const recvTot=renderRecv(y,m,d);
-  renderKpi(y,m,d,tot,recvTot);
+  const recvTot=renderRecv(y,m,d,dLabel);
+  renderKpi(y,m,dLabel,tot,recvTot);
 }
 /* ---------- 접수일 기준 신청현황 ---------- */
 // 접수일(recv)이 해당 연/월(+행정동)인 행을 보장별로 센다. 처리날짜·처리구분은 보지 않는다.
@@ -2178,7 +2277,7 @@ function aggregateRecv(year,month,dong){
     if(!isDate(r.recv)) continue;
     const y=+r.recv.slice(0,4), m=+r.recv.slice(5,7);
     if(y!==year||(month&&m!==month)) continue;
-    if(dong&&r.dong!==dong) continue;
+    if(!dongMatch(r.dong,dong)) continue;
     for(const b of recvNamesOf(sh,r)){
       if(!map.has(b)) map.set(b,{n:0,p:0});
       const a=map.get(b); a.n++; a.p+=Number(r.hh)||0;
@@ -2186,18 +2285,37 @@ function aggregateRecv(year,month,dong){
   }
   return map;
 }
-function renderRecv(y,m,d){
-  $('aTitle3').textContent=`${y}년 ${m?m+'월':'연간'} 신청현황 (접수일 기준)${d?' · '+d:''}`;
-  const map=aggregateRecv(y,m,d);
+function aggregateRecvYear(year,dong){
+  const names=[...settings.benefits,'기초연금','주거복지','자산형성'];
+  const yearMap=new Map(names.map(n=>[n,{n:0,p:0}]));
+  const months=Array.from({length:12},()=>new Map(names.map(n=>[n,{n:0,p:0}])));
+  for(const sh of GRIDS) for(const r of data[sh]){
+    if(!isDate(r.recv)) continue;
+    const y=+r.recv.slice(0,4), m=+r.recv.slice(5,7);
+    if(y!==year||m<1||m>12) continue;
+    if(!dongMatch(r.dong,dong)) continue;
+    const mm=months[m-1], hh=Number(r.hh)||0;
+    for(const b of recvNamesOf(sh,r)){
+      if(!yearMap.has(b)){ names.push(b); yearMap.set(b,{n:0,p:0}); }
+      if(!mm.has(b)) mm.set(b,{n:0,p:0});
+      const ay=yearMap.get(b); ay.n++; ay.p+=hh;
+      const am=mm.get(b); am.n++; am.p+=hh;
+    }
+  }
+  return {names,months,yearMap};
+}
+function renderRecv(y,m,d,dLabel){
+  $('aTitle3').textContent=`${y}년 ${m?m+'월':'연간'} 신청현황 (접수일 기준)${dLabel?' · '+dLabel:''}`;
+  const {names,months,yearMap}=aggregateRecvYear(y,d);
+  const map=m?months[m-1]:yearMap;
   let h='<table class="agg"><tr><th>보장</th><th>신청가구수</th><th>가구원수</th></tr>';
   let tn=0,tp=0;
-  for(const [name,a] of map){ tn+=a.n; tp+=a.p; h+=`<tr><td>${esc(name)}</td>${cell(a.n)}${cell(a.p)}</tr>`; }
+  for(const name of names){ const a=map.get(name)||{n:0,p:0}; tn+=a.n; tp+=a.p; h+=`<tr><td>${esc(name)}</td>${cell(a.n)}${cell(a.p)}</tr>`; }
   h+=`<tr class="tot"><td>합계</td>${cell(tn)}${cell(tp)}</tr></table>`;
   $('aTable3').innerHTML=h;
 
   // 월별 신청 가구수: 행=월, 열=보장 (+월 합계)
-  $('aTitle4').textContent=`${y}년 월별 신청 가구수 (접수일 기준)${d?' · '+d:''}`;
-  const names=[...aggregateRecv(y,0,d).keys()];
+  $('aTitle4').textContent=`${y}년 월별 신청 가구수 (접수일 기준)${dLabel?' · '+dLabel:''}`;
   let h2='<table class="agg"><tr><th>월</th>'+names.map(n=>`<th>${esc(n)}</th>`).join('')+'<th>합계</th></tr>';
   const yt=names.map(()=>0); let yTot=0;
   // 추가: 그래프용 데이터
@@ -2205,7 +2323,7 @@ function renderRecv(y,m,d){
   const monthlyTotals=Array(12).fill(0);
 	
   for(let mm=1;mm<=12;mm++){
-    const mp=aggregateRecv(y,mm,d);
+    const mp=months[mm-1];
 	let mTot=0;
 	h2+=`<tr class="${mm===m?'is-cur':''}"><td>${mm}월</td>`+names.map((n,i)=>{ const v=mp.has(n)?mp.get(n).n:0; yt[i]+=v; mTot+=v; monthlyByBenefit[i][mm-1]=v; return cell(v); }).join('')+cell(mTot)+'</tr>';
 	monthlyTotals[mm-1]=mTot;
@@ -2229,9 +2347,6 @@ function drawMonthlyChart(names, byBenefit, totals){
 
   // 처음 그릴 때, 또는 보장 목록이 바뀌었을 때만 전체 선택으로 초기화
   // 필터(연도/행정동)를 바꿔도 선택 상태는 유지됩니다
-  if(!_monthlyVisible || _monthlyVisible.size===0 && false){
-    _monthlyVisible=new Set([...names,'합계']);
-  }
   if(!_monthlyVisible || [..._monthlyVisible].some(v=>v!=='합계' && !names.includes(v))){
     _monthlyVisible=new Set([...names,'합계']);
   }
@@ -2322,8 +2437,13 @@ function drawMonthlyChart(names, byBenefit, totals){
   }
 }
 
+let _chartResizeRaf=0;
 window.addEventListener('resize', ()=>{
-  if(_monthlyChartData) drawMonthlyChart(_monthlyChartData.names, _monthlyChartData.byBenefit, _monthlyChartData.totals);
+  if(curPane!=='agg'||!_monthlyChartData||_chartResizeRaf) return;
+  _chartResizeRaf=requestAnimationFrame(()=>{
+    _chartResizeRaf=0;
+    if(curPane==='agg'&&_monthlyChartData) drawMonthlyChart(_monthlyChartData.names, _monthlyChartData.byBenefit, _monthlyChartData.totals);
+  });
 });
 function renderKpi(y,m,d,procTot,recvTot){
   const el=$('aggKpi'); if(!el) return;
@@ -2339,9 +2459,9 @@ function renderKpi(y,m,d,procTot,recvTot){
     <div class="kpi k-green"><div class="k-label"><i></i>책정 가구수</div><div class="k-val">${okN.toLocaleString()}</div><div class="k-sub">처리 중 책정 비율 <b>${rate}%</b> &middot; ${label}</div></div>
     <div class="kpi k-amber"><div class="k-label"><i></i>책정 외 처리</div><div class="k-val">${otherN.toLocaleString()}</div><div class="k-sub">제외 &middot; 중지 &middot; 변경 합계 &middot; ${label}</div></div>`;
 }
-['aY','aM','aD'].forEach(id=>$(id).addEventListener('change',renderAgg));
+['aY','aM'].forEach(id=>$(id).addEventListener('change',renderAgg));
 $('aExport').onclick=()=>{
-  const y=+$('aY').value, d=$('aD').value;
+  const y=+$('aY').value, sel=selectedDongs(), d=new Set(sel);
   const head=['월','보장'];
   RESULTS.forEach(k=>{ head.push(k+' 가구수',k+' 가구원수'); });
   const rows=[head];
@@ -2354,7 +2474,7 @@ $('aExport').onclick=()=>{
   const wb=XLSX.utils.book_new();
   wb.CalcPr={fullCalcOnLoad:true};   // 열 때 수식을 다시 계산한다 (캐시값 0으로 열리는 것 방지)
   XLSX.utils.book_append_sheet(wb,ws,'월별집계');
-  XLSX.writeFile(wb,`월별집계_${y}${d?'_'+d:''}.xlsx`);
+  XLSX.writeFile(wb,`월별집계_${y}${dongFileSuffix(sel)}.xlsx`);
 };
 
 
@@ -2365,121 +2485,13 @@ $('aExport').onclick=()=>{
 // 관리대장 집계값(월별집계 대시보드의 처리현황·신청현황과 같은 기준)으로 채운다. 수식은 만들지 않는다.
 // 서식에 없는 보장(해산·장제·자활 등)은 공란으로 둔다. 주거복지·자산형성은 탭 내용이 보장명과 관계없이 한 줄로 집계되어 서식의 해당 그룹에 들어간다.
 // 가구/인원은 0이면 공란으로 둔다(서식에서 빈칸은 0으로 계산된다).
-const PERF_DONGS=['안양1동','안양2동','안양3동','안양4동','안양5동','안양6동','안양7동','명학동','병목안동','석수1동','석수2동','충훈동','박달동','호현동'];   // 실적서식 동별 행 순서 (만안구 14개 동)
 const PERF_MAP={생계:'생계',의료:'의료',주거:'주거',교육:'교육',초중고:'초중고',한부모:'한부모',기초연금:'기초연금',장애인연금:'장애인연금',차상위본인:'차상위본인',장애수당:'차상위장애인',차상위자활:'차상위자활',차상위계층:'차상위계층',주거복지:'주거복지',자산형성:'자산형성'};   // 관리대장 보장명 -> 실적서식 보장 그룹
 const PERF_RES=['책정','제외','변경','중지'];   // 실적서식 열 순서 (관리대장 RESULTS와 순서가 다르다)
 // 조사실적 시트 그룹: [내부키, 머리글, 시작 열(1-based)]. 각 그룹 10열 = 계(가구,인원) + 책정/제외/변경/중지(각 가구,인원)
 const PERF_GROUPS=[['TOTAL','총계',2],['SUB','국민기초생활보장(소계)',12],['생계','기초생계급여',22],['의료','기초의료급여',32],['주거','기초주거급여',42],['교육','기초교육급여',52],['한부모','2. 한부모가족',62],['기초연금','3. 기초연금',72],['장애인연금','4. 장애인연금',82],['차상위본인','5. 차상위본인부담경감',92],['차상위장애인','6. 차상위장애인',102],['차상위자활','7. 차상위자활',112],['차상위계층','8. 차상위계층 확인',122],['긴급지원','9. 긴급지원',132],['주거복지','10. 주거복지(영구ᆞ전세ᆞ매입임대)',142],['초중고','11. 초중고 교육비',152],['타법의료','12. 타법의료급여 (국가유공자, 북한이탈주민, 무형문화재)',162],['희귀질환','13. 희귀질환자ᆞ소아암환자 의료비 지원',172],['자산형성','14. 자산형성사업(희망키움통장 등)',182]];
 // 신청건수 시트 그룹: [내부키, 머리글, 시작 열(1-based)]. 각 그룹 2열 = 계(가구,인원)
 const PERF_REQ_GROUPS=[['TOTAL','총계',2],['SUB','국민기초생활보장(소계)',4],['생계','기초생계급여',6],['의료','기초의료급여',8],['주거','기초주거급여',10],['교육','기초교육급여',12],['한부모','2. 한부모가족',14],['기초연금','3. 기초연금',16],['장애인연금','4. 장애인연금',18],['차상위본인','5. 차상위본인부담경감',20],['차상위장애인','6. 차상위장애인',22],['차상위자활','7. 차상위자활',24],['차상위계층','8. 차상위계층 확인',26],['긴급지원','9. 긴급지원',28],['주거복지','10. 주거복지(영구ᆞ전세ᆞ매입임대)',30],['초중고','11. 초중고 교육비',32],['타법의료','12. 타법의료급여 (국가유공자, 북한이탈주민, 무형문화재)',34],['희귀질환','13. 희귀질환자ᆞ소아암환자 의료비 지원',36],['자산형성','14. 자산형성사업(희망키움통장 등)',38]];
-const PERF_TITLE2="1. 국민기초생활보장";
-const PERF_NOTES=["*책정 : 신규신청자 조사결과 적합, 가구원 추가 책정 포함", "*제외 : 신규신청자 조사결과 부적합 제외(탈락)", "*변경 : 기존대상자 조사결과 수급유형 변경(조건부, 특례), 수급액 증가, 수급액 감소, 종별변경 등등", "*중지 : 기존대상자 조사결과 선정기준 초과, 사망, 가구원 일부 중지", "*기초생활보장의 경우, 급여종류별로 각각 반영(중복)", "*차상위장애인 : 기초수급자 장애(아동)수당 및 도비장애수당 포함"];
-const PERF_W_PERF=[7.38, 6.38, 6.38, 6.75, 6.88, 5.88, 5.38, 6.12, 4.88, 5.88, 6.12, 7.5, 6.12, 4.88, 5.62, 4.12, 5.75, 4.25, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.25, 4.25, 4.88, 4.88, 4.88, 4.88, 3.88, 4.88, 4.88, 4.88, 6.12, 4.88, 6.12, 4.88, 4.88, 4.88, 4.38, 4.88, 4.88, 4.88, 6.5, 6.12, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 8.12, 7.75, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 6.38, 5.75, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 6.5, 6.38, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 6.5, 6.25, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 6.0, 6.25, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 6.0, 6.5, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 5.62, 5.62, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 5.88, 6.12, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88, 4.88];
-const PERF_W_REQ=[8.0, 12.62, 14.25, 8.0, 16.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0];
-const PERF_H_PERF=[20.25, 20.25, 18.0, 22.5, 24.75, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 23.25, 20.25, 20.25, 20.25, 20.25, 20.25, 20.25];
-const PERF_H_REQ=[17.25, 18.0, 22.5, 24.75, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1, 26.1];
-const PERF_MERGES_PERF=[[3, 187, 3, 188], [3, 189, 3, 190], [3, 173, 3, 174], [3, 175, 3, 176], [3, 177, 3, 178], [3, 179, 3, 180], [3, 181, 3, 182], [3, 183, 3, 184], [3, 163, 3, 164], [3, 165, 3, 166], [3, 167, 3, 168], [3, 169, 3, 170], [3, 171, 3, 172], [3, 185, 3, 186], [3, 151, 3, 152], [3, 153, 3, 154], [3, 155, 3, 156], [3, 157, 3, 158], [3, 159, 3, 160], [3, 161, 3, 162], [3, 139, 3, 140], [3, 141, 3, 142], [3, 143, 3, 144], [3, 145, 3, 146], [3, 147, 3, 148], [3, 149, 3, 150], [3, 127, 3, 128], [3, 129, 3, 130], [3, 131, 3, 132], [3, 133, 3, 134], [3, 135, 3, 136], [3, 137, 3, 138], [3, 115, 3, 116], [3, 117, 3, 118], [3, 119, 3, 120], [3, 121, 3, 122], [3, 123, 3, 124], [3, 125, 3, 126], [3, 103, 3, 104], [3, 105, 3, 106], [3, 107, 3, 108], [3, 109, 3, 110], [3, 111, 3, 112], [3, 113, 3, 114], [3, 91, 3, 92], [3, 93, 3, 94], [3, 95, 3, 96], [3, 97, 3, 98], [3, 99, 3, 100], [3, 101, 3, 102], [3, 79, 3, 80], [3, 81, 3, 82], [3, 83, 3, 84], [3, 85, 3, 86], [3, 87, 3, 88], [3, 89, 3, 90], [3, 67, 3, 68], [3, 69, 3, 70], [3, 71, 3, 72], [3, 73, 3, 74], [3, 75, 3, 76], [3, 77, 3, 78], [3, 55, 3, 56], [3, 57, 3, 58], [3, 59, 3, 60], [3, 61, 3, 62], [3, 63, 3, 64], [3, 65, 3, 66], [3, 43, 3, 44], [3, 45, 3, 46], [3, 47, 3, 48], [3, 49, 3, 50], [3, 51, 3, 52], [3, 53, 3, 54], [3, 17, 3, 18], [3, 23, 3, 24], [3, 25, 3, 26], [3, 27, 3, 28], [3, 29, 3, 30], [3, 31, 3, 32], [3, 21, 3, 22], [2, 171, 2, 180], [2, 181, 2, 190], [3, 1, 3, 2], [3, 3, 3, 4], [3, 5, 3, 6], [3, 7, 3, 8], [3, 9, 3, 10], [3, 11, 3, 12], [3, 13, 3, 14], [3, 15, 3, 16], [2, 111, 2, 120], [2, 121, 2, 130], [2, 131, 2, 140], [2, 141, 2, 150], [2, 151, 2, 160], [2, 161, 2, 170], [2, 61, 2, 70], [2, 71, 2, 80], [2, 81, 2, 90], [2, 91, 2, 100], [2, 101, 2, 110], [3, 33, 3, 34], [3, 35, 3, 36], [3, 37, 3, 38], [3, 39, 3, 40], [3, 41, 3, 42], [25, 1, 25, 10], [1, 11, 1, 60], [2, 0, 4, 0], [2, 1, 2, 10], [2, 11, 2, 20], [2, 21, 2, 30], [2, 31, 2, 40], [2, 41, 2, 50], [2, 51, 2, 60], [3, 19, 3, 20]];
-const PERF_MERGES_REQ=[[1, 0, 3, 0], [1, 1, 1, 2], [1, 3, 1, 4], [1, 5, 1, 6], [1, 7, 1, 8], [1, 9, 1, 10], [1, 33, 1, 34], [1, 11, 1, 12], [1, 13, 1, 14], [1, 15, 1, 16], [1, 17, 1, 18], [1, 19, 1, 20], [1, 21, 1, 22], [2, 15, 2, 16], [1, 23, 1, 24], [1, 25, 1, 26], [1, 27, 1, 28], [1, 29, 1, 30], [1, 31, 1, 32], [2, 27, 2, 28], [2, 31, 2, 32], [1, 35, 1, 36], [1, 37, 1, 38], [2, 1, 2, 2], [2, 3, 2, 4], [2, 5, 2, 6], [2, 7, 2, 8], [2, 9, 2, 10], [2, 11, 2, 12], [2, 13, 2, 14], [2, 29, 2, 30], [2, 33, 2, 34], [2, 35, 2, 36], [2, 37, 2, 38], [2, 17, 2, 18], [2, 19, 2, 20], [2, 21, 2, 22], [2, 23, 2, 24], [2, 25, 2, 26]];
 function perfGroup(groups,key){ const g=groups.find(x=>x[0]===key); return g?g[2]-1:-1; }
-function perfSetF(ws,r,c,f,v){ ws[XLSX.utils.encode_cell({r:r,c:c})]={t:'n',v:v==null?0:v,f:f.charAt(0)==='='?f.slice(1):f}; }   // SheetJS f는 '=' 없이 쓴다. v는 수식의 계산값(캐시값)으로, 열자마자 합계가 보이게 한다
-function perfSheet(y,m,perDong,kind){
-  const isPerf=kind==='perf';
-  const groups=isPerf?PERF_GROUPS:PERF_REQ_GROUPS;
-  const nCols=isPerf?PERF_W_PERF.length:PERF_W_REQ.length;
-  const nRows=isPerf?27:19;
-  const aoa=Array.from({length:nRows},()=>Array(nCols).fill(null));
-  const detail=groups.filter(g=>g[0]!=='TOTAL'&&g[0]!=='SUB');
-  if(isPerf){
-    aoa[1][11]=PERF_TITLE2;   // L2
-    aoa[2][0]='동별';
-    for(const [key,label,c] of groups) aoa[2][c-1]=label;   // 3행 보장 그룹 머리글
-    for(const [key,label,c] of groups){   // 4행: 총계/소계/계 + 책정/제외/변경/중지
-      const c0=c-1;
-      aoa[3][c0]=key==='TOTAL'?'총계':key==='SUB'?'소계':'계';
-      for(let i=0;i<4;i++) aoa[3][c0+2+i*2]=PERF_RES[i];
-    }
-    for(let c=1;c<nCols;c++) aoa[4][c]=c%2===1?'가구':'인원';   // 5행: 가구/인원
-    aoa[5][0]='총계';   // 6행 총계: 열마다 동별 합계 수식 (아래에서 채운다)
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=6+i, dong=PERF_DONGS[i];
-      aoa[r][0]=dong;
-      const proc=perDong[dong]&&perDong[dong].proc;
-      if(proc) for(const [name,a] of proc){
-        const gk=PERF_MAP[name]; if(!gk) continue;
-        const c0=perfGroup(groups,gk);
-        for(let ri=0;ri<4;ri++){
-          const v=a[PERF_RES[ri]]; if(!v) continue;
-          if(v.n>0) aoa[r][c0+2+ri*2]=v.n;
-          if(v.p>0) aoa[r][c0+3+ri*2]=v.p;
-        }
-      }
-    }
-    for(let i=0;i<PERF_NOTES.length;i++) aoa[21+i][1]=PERF_NOTES[i];   // 22~27행 주석
-  } else {
-    aoa[1][0]='동별';
-    for(const [key,label,c] of groups) aoa[1][c-1]=label;   // 2행 보장 그룹 머리글
-    for(const [key,label,c] of groups) aoa[2][c-1]=key==='TOTAL'?'총계':key==='SUB'?'소계':'계';   // 3행: 총계/소계/계
-    for(let c=1;c<39;c++) aoa[3][c]=c%2===1?'가구':'인원';   // 4행: 가구/인원
-    aoa[4][0]='총계';   // 5행 총계: 열마다 동별 합계 수식 (아래에서 채운다)
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=5+i, dong=PERF_DONGS[i];
-      aoa[r][0]=dong;
-      const recv=perDong[dong]&&perDong[dong].recv;
-      if(recv) for(const [name,a] of recv){
-        const gk=PERF_MAP[name]; if(!gk) continue;
-        const c0=perfGroup(groups,gk);
-        if(a.n>0) aoa[r][c0]=a.n;
-        if(a.p>0) aoa[r][c0+1]=a.p;
-      }
-    }
-  }
-  const ws=XLSX.utils.aoa_to_sheet(aoa);
-  const L=c=>XLSX.utils.encode_col(c);
-  const setF=(r,c,f)=>perfSetF(ws,r,c,f);
-  if(isPerf){
-    for(let c=1;c<nCols;c++) setF(5,c,'=SUM('+L(c)+'7:'+L(c)+'20)');   // 6행 총계
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=6+i, row=r+1;
-      const tot=perfGroup(groups,'TOTAL'), sub=perfGroup(groups,'SUB');
-      const four=['생계','의료','주거','교육'].map(k=>perfGroup(groups,k));
-      const others=['SUB','한부모','기초연금','장애인연금','차상위본인','차상위장애인','차상위자활','차상위계층','긴급지원','주거복지','초중고','타법의료','희귀질환','자산형성'].map(k=>perfGroup(groups,k));
-      for(const g of detail){   // 각 보장 계 = 책정+제외+변경+중지 (서식 표기 그대로: 차상위계층 이후는 SUM, 자산형성은 SUM(A,B,C,D))
-        const c0=perfGroup(groups,g[0]);
-        const plusA=[2,4,6,8].map(o=>L(c0+o)+row), plusB=[3,5,7,9].map(o=>L(c0+o)+row);
-        if(g[0]==='자산형성'){ setF(r,c0,'=SUM('+plusA.join(',')+')'); setF(r,c0+1,'=SUM('+plusB.join(',')+')'); }
-        else if(c0>=121){ setF(r,c0,'=SUM('+plusA.join('+')+')'); setF(r,c0+1,'=SUM('+plusB.join('+')+')'); }
-        else { setF(r,c0,'='+plusA.join('+')); setF(r,c0+1,'='+plusB.join('+')); }
-      }
-      for(let ri=0;ri<4;ri++){   // 소계 책정/제외/변경/중지 = 생계+의료+주거+교육
-        setF(r,sub+2+ri*2,'='+four.map(c=>L(c+2+ri*2)+row).join('+'));
-        setF(r,sub+3+ri*2,'='+four.map(c=>L(c+3+ri*2)+row).join('+'));
-        setF(r,tot+2+ri*2,'='+others.map(c=>L(c+2+ri*2)+row).join('+'));   // 총계 = 소계 + 나머지 보장
-        setF(r,tot+3+ri*2,'='+others.map(c=>L(c+3+ri*2)+row).join('+'));
-      }
-      setF(r,sub,'='+[2,4,6,8].map(o=>L(sub+o)+row).join('+'));   // 소계 계
-      setF(r,sub+1,'='+[3,5,7,9].map(o=>L(sub+o)+row).join('+'));
-      setF(r,tot,'='+[2,4,6,8].map(o=>L(tot+o)+row).join('+'));   // 총계 계
-      setF(r,tot+1,'='+[3,5,7,9].map(o=>L(tot+o)+row).join('+'));
-    }
-  } else {
-    for(let c=1;c<39;c++) setF(4,c,'=SUM('+L(c)+'6:'+L(c)+'19)');   // 5행 총계
-    for(let i=0;i<PERF_DONGS.length;i++){
-      const r=5+i, row=r+1;
-      const tot=perfGroup(groups,'TOTAL'), sub=perfGroup(groups,'SUB');
-      const four=['생계','의료','주거','교육'].map(k=>perfGroup(groups,k));
-      const others=detail.filter(g=>!['생계','의료','주거','교육'].includes(g[0])).map(g=>perfGroup(groups,g[0]));   // 총계 = 소계 + 나머지 보장 (생계·의료·주거·교육은 소계에 이미 포함)
-      // 총계 계 = 소계 + 나머지 보장
-      setF(r,tot,'=SUM('+L(sub)+row+','+others.map(c=>L(c)+row).join(',')+')');
-      setF(r,tot+1,'=SUM('+L(sub+1)+row+','+others.map(c=>L(c+1)+row).join(',')+')');
-      setF(r,sub,'=SUM('+four.map(c=>L(c)+row).join(',')+')');   // 소계 계 = 생계+의료+주거+교육
-      setF(r,sub+1,'=SUM('+four.map(c=>L(c+1)+row).join(',')+')');
-    }
-  }
-  ws['!merges']=(isPerf?PERF_MERGES_PERF:PERF_MERGES_REQ).map(a=>({s:{r:a[0],c:a[1]},e:{r:a[2],c:a[3]}}));
-  ws['!cols']=(isPerf?PERF_W_PERF:PERF_W_REQ).map(w=>({width:w}));   // wch는 SheetJS가 변환해서 너비가 커지므로 width로 그대로 기록한다
-  ws['!rows']=(isPerf?PERF_H_PERF:PERF_H_REQ).map(h=>({hpt:h==null?15:h}));
-  return ws;
-}
 let perfTarget=null;   // {y,m,dongs}: 조사실적·신청건수 시트에 써 넣을 월. 저장할 때마다 이 기준으로 다시 계산해 반영한다
 /* 조사실적/신청건수 시트의 입력칸 좌표와 값. 값은 null이면 공란으로 비운다.
    합계·소계·계 같은 수식 칸은 대상에 넣지 않는다. */
@@ -2564,14 +2576,14 @@ function applyPerfToWs(ws,kind){
   }
 }
 $('aExportPerf').onclick=async()=>{
-  const y=+$('aY').value, mSel=+$('aM').value, dSel=$('aD').value;
+  const y=+$('aY').value, mSel=+$('aM').value, sel=selectedDongs();
   if(!mSel){ toast('조사실적·신청건수 시트에는 한 달치만 들어가니, 월을 먼저 선택해 주세요.'); return; }
   const miss=['조사실적','신청건수'].filter(n=>!extras.some(x=>x.name===n));
   if(miss.length){ toast('전체 파일에 "'+miss.join('", "')+'" 시트가 없습니다. 서식 시트를 먼저 넣어 주세요.',5000); return; }
-  perfTarget={y,m:mSel,dongs:dSel?[dSel]:settings.dongs.slice()};   // 시트에 이름이 있는 행정동만 저장되고, 없는 행정동은 제외된다
+  perfTarget={y,m:mSel,dongs:sel.length?sel:settings.dongs.slice()};   // 시트에 이름이 있는 행정동만 저장되고, 없는 행정동은 제외된다
   S.dirty=true;
   await saveNow();
-  if(!S.dirty) toast(y+'년 '+mSel+'월 실적을 조사실적·신청건수 시트에 저장했습니다'+(dSel?' ('+dSel+' 행만)':''));
+  if(!S.dirty) toast(y+'년 '+mSel+'월 실적을 조사실적·신청건수 시트에 저장했습니다'+(sel.length?' ('+dongLabel(sel)+' 행만)':''));
 };
 
 /* ---------- 설정 ---------- */
@@ -3655,8 +3667,8 @@ function loadWorkbook(wb){
 
 /* ---------- 마지막 파일 기억 (IndexedDB) ---------- */
 function idbOpen(){ return new Promise((res,rej)=>{ const r=indexedDB.open('ledger-app',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
-async function kvGet(k){ try{ const db=await idbOpen(); return await new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }catch(e){ return null; } }
-async function kvSet(k,v){ try{ const db=await idbOpen(); await new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){} }
+async function kvGet(k){ let db; try{ db=await idbOpen(); return await new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }catch(e){ return null; }finally{ if(db) db.close(); } }
+async function kvSet(k,v){ let db; try{ db=await idbOpen(); await new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){}finally{ if(db) db.close(); } }
 
 /* ---------- 시작 ---------- */
 function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),ms||2600); }
